@@ -24,7 +24,8 @@
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
     .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
     .card h3 { margin: 0; font-size: 17px; }
-    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    /* style.css styles p.sub for the home page (big, centred, negative margin); undo that here. */
+    .sub, p.sub { color: var(--muted); font-size: 14px; margin: 0; max-width: none; text-align: left; }
     .warn { color: #B3261E; font-size: 14px; font-weight: 600; }
     .photos { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
     .photos img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; cursor: zoom-in; flex: none; }
@@ -37,6 +38,10 @@
     textarea, input[type=text], input[type=email], input[type=password] { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); }
     textarea { min-height: 64px; resize: vertical; }
     .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+    .group { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--night); margin-left: 6px; vertical-align: middle; }
+    .tag.test { background: #eee; color: var(--muted); }
+    .usersBar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
     .login { max-width: 380px; margin: 10vh auto; background: #fff; border-radius: 20px; padding: 28px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
     .login h1 { margin: 0 0 4px; font-size: 24px; }
     .login label { font-size: 13px; font-weight: 700; }
@@ -82,6 +87,7 @@
           <button role="tab" data-tab="listings" aria-selected="true">Listings</button>
           <button role="tab" data-tab="checks" aria-selected="false">Checks</button>
           <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
+          <button role="tab" data-tab="users" aria-selected="false">New users</button>
         </div>
       </div>
     </header>
@@ -105,7 +111,8 @@
 
     var $ = function (id) { return document.getElementById(id); };
     var tab = 'listings';
-    var queue = { listings: [], checks: [], reports: [] };
+    var queue = { listings: [], checks: [], reports: [], users: [] };
+    var showTest = false;
     var channel = null;
 
     // ---------- small helpers (all user text goes in with textContent, never innerHTML) ----------
@@ -153,9 +160,10 @@
         sb.from('listings').select('id, owner_name, owner_role, type, area, rent, extras, deposit, photos, created_at, listing_private(plot, permission_path)').eq('status', 'review').order('created_at'),
         sb.from('verifications').select('user_id, kind, files, details, created_at').eq('status', 'review').order('created_at'),
         sb.from('reports').select('id, kind, subject, reason, details, reporter_id, listing_id, created_at').eq('status', 'open').order('created_at'),
+        sb.rpc('admin_new_users', { p_days: 7 }),
       ]).then(function (res) {
         res.forEach(function (r) { if (r.error) throw r.error; });
-        var l = res[0].data || [], v = res[1].data || [], r = res[2].data || [];
+        var l = res[0].data || [], v = res[1].data || [], r = res[2].data || [], u = res[3].data || [];
         var ids = Array.from(new Set(v.map(function (x) { return x.user_id; }).concat(r.map(function (x) { return x.reporter_id; })))).filter(Boolean);
         var people = ids.length ? sb.from('profiles').select('id, name, role').in('id', ids) : Promise.resolve({ data: [] });
         return people.then(function (p) {
@@ -174,6 +182,7 @@
             reports: r.map(function (x) {
               return { id: x.id, kind: x.kind, subject: x.subject, reason: x.reason, details: x.details, reporter: (map[x.reporter_id] || {}).name || 'Unknown', createdAt: x.created_at };
             }),
+            users: u,
           };
           render();
         });
@@ -261,17 +270,55 @@
       ]);
     }
 
+    // ---------- new users ----------
+    var ROLE = { tenant: 'Tenant', landlord: 'Landlord', agent: 'Agent', mover: 'Mover' };
+    var VIA = { google: 'Google', email: 'Email', phone: 'Phone (SMS)' };
+    var DAY = 24 * 3600 * 1000;
+    /** Real sign-ups in the last 24 hours: the number on the tab. */
+    function newToday() {
+      return queue.users.filter(function (x) { return !x.is_test && Date.now() - new Date(x.joined).getTime() < DAY; }).length;
+    }
+    function userCard(x) {
+      var head = el('h3', { text: x.name }, [el('span', { class: 'tag' + (x.is_test ? ' test' : ''), text: x.is_test ? 'Test account' : (ROLE[x.role] || x.role || 'No role') })]);
+      var contact = [x.email, x.phone].filter(Boolean).join(' \u00b7 ');
+      var checks = x.checks_ok || x.checks_waiting
+        ? x.checks_ok + ' check' + (x.checks_ok === 1 ? '' : 's') + ' approved' + (x.checks_waiting ? ', ' + x.checks_waiting + ' waiting for you' : '')
+        : 'No documents sent yet';
+      return el('article', { class: 'card' }, [
+        head,
+        el('p', { class: 'sub', text: 'Joined ' + when(x.joined) + ' \u00b7 signed up with ' + (VIA[x.via] || x.via || '?') }),
+        contact ? el('p', { class: 'sub', text: contact }) : null,
+        el('p', { class: 'sub', text: checks, style: x.checks_waiting ? 'color:var(--plum);font-weight:700' : '' }),
+      ]);
+    }
+    function renderUsers(list) {
+      var box = el('input', { type: 'checkbox', id: 'showTest' });
+      box.checked = showTest;
+      box.addEventListener('change', function () { showTest = box.checked; render(); });
+      list.appendChild(el('label', { class: 'usersBar', for: 'showTest' }, [box, el('span', { text: 'Show test accounts' })]));
+      var items = queue.users.filter(function (x) { return showTest || !x.is_test; });
+      var today = items.filter(function (x) { return Date.now() - new Date(x.joined).getTime() < DAY; });
+      var week = items.filter(function (x) { return Date.now() - new Date(x.joined).getTime() >= DAY; });
+      list.appendChild(el('p', { class: 'group', text: 'LAST 24 HOURS (' + today.length + ')' }));
+      if (!today.length) list.appendChild(el('p', { class: 'sub', text: 'Nobody new today.', style: 'grid-column:1/-1' }));
+      today.forEach(function (x) { list.appendChild(userCard(x)); });
+      list.appendChild(el('p', { class: 'group', text: 'EARLIER THIS WEEK (' + week.length + ')' }));
+      week.forEach(function (x) { list.appendChild(userCard(x)); });
+      $('empty').hidden = true;
+    }
+
     function render() {
       document.querySelectorAll('.tabs button').forEach(function (b) {
-        var t = b.dataset.tab, n = queue[t].length;
-        b.textContent = (t === 'listings' ? 'Listings' : t === 'checks' ? 'Checks' : 'Reports') + (n ? ' (' + n + ')' : '');
+        var t = b.dataset.tab, n = t === 'users' ? newToday() : queue[t].length;
+        b.textContent = (t === 'listings' ? 'Listings' : t === 'checks' ? 'Checks' : t === 'reports' ? 'Reports' : 'New users') + (n ? ' (' + n + ')' : '');
         b.setAttribute('aria-selected', String(t === tab));
       });
       // Keep anything being typed: only redraw when the user isn't in a text box.
       var a = document.activeElement;
-      if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && $('list').contains(a)) { render.pending = true; return; }
+      if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')) && $('list').contains(a)) { render.pending = true; return; }
       render.pending = false;
       var list = $('list'); list.textContent = '';
+      if (tab === 'users') return renderUsers(list);
       var items = queue[tab];
       var make = tab === 'listings' ? listingCard : tab === 'checks' ? checkCard : reportCard;
       items.forEach(function (x) { list.appendChild(make(x)); });
@@ -291,6 +338,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, again)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'verifications' }, again)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, again)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, again)
         .subscribe();
     }
 
