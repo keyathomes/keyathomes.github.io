@@ -248,7 +248,7 @@
     }
 
     function reportCard(r) {
-      var kind = r.kind === 'listing' ? 'Listing' : r.kind === 'person' ? 'Person' : 'General';
+      var kind = r.kind === 'listing' ? 'Listing' : r.kind === 'person' ? 'Person' : r.kind === 'move' ? 'Move' : 'General';
       var note = el('input', { type: 'text', placeholder: 'What you did (for your records)', 'aria-label': 'What you did' });
       return el('article', { class: 'card' }, [
         el('h3', { text: r.reason }),
