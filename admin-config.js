@@ -1,0 +1,2 @@
+// Public project URL and anon (publishable) key, the same ones shipped in the app. Safe to publish: the database rules and admin checks protect the data.
+window.KEYAT = {"url":"https://hriwsacdvtqxdllkomrj.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhyaXdzYWNkdnRxeGRsbGtvbXJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjM2MDIsImV4cCI6MjExMjIzOTYwMn0.JDrEPdRXBrvowcUdQ0GYj69VNKfUJNdaelGuMul4RjU"};

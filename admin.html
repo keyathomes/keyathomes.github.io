@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Keyat team</title>
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--cream); }
+    .top { background: var(--night); color: #fff; position: sticky; top: 0; z-index: 10; }
+    .top .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+    .top .brand { color: #fff; font-size: 20px; }
+    .top .who { font-size: 13px; opacity: .8; display: flex; align-items: center; gap: 12px; }
+    .top button.out { background: none; border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+    .tabs { display: flex; gap: 8px; padding-bottom: 14px; flex-wrap: wrap; }
+    .tabs button { background: rgba(255,255,255,.08); color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: var(--gold); color: var(--night); }
+    main { padding: 24px 0 60px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .card h3 { margin: 0; font-size: 17px; }
+    .sub { color: var(--muted); font-size: 14px; margin: 0; }
+    .warn { color: #B3261E; font-size: 14px; font-weight: 600; }
+    .photos { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .photos img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; cursor: zoom-in; flex: none; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+    .btn { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--plum); color: #fff; }
+    .btn.outline { background: #fff; color: var(--plum); box-shadow: inset 0 0 0 1.5px var(--plum); }
+    .btn.danger { background: #B3261E; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .link { background: none; border: 0; padding: 0; color: #B3261E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; align-self: flex-start; }
+    textarea, input[type=text], input[type=email], input[type=password] { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); }
+    textarea { min-height: 64px; resize: vertical; }
+    .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+    .login { max-width: 380px; margin: 10vh auto; background: #fff; border-radius: 20px; padding: 28px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+    .login h1 { margin: 0 0 4px; font-size: 24px; }
+    .login label { font-size: 13px; font-weight: 700; }
+    .msg { font-size: 14px; color: #B3261E; min-height: 1em; margin: 0; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--night); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 14px; display: none; z-index: 20; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Sign in -->
+  <section id="login" class="login" hidden>
+    <h1>Keyat team</h1>
+    <p class="sub">Sign in with your Keyat account. Only team members can see this page.</p>
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="loginMsg" class="msg" role="alert"></p>
+      <button class="btn" type="submit" id="loginBtn">Sign in</button>
+      <button class="link" type="button" id="forgot" style="color:var(--plum);align-self:center">Forgot password or never set one? Email me a link</button>
+    </form>
+    <form id="newPwForm" style="display:flex;flex-direction:column;gap:12px" hidden>
+      <p class="sub">Choose a new password for <strong id="newPwWho"></strong>.</p>
+      <label for="newPw">New password</label>
+      <input id="newPw" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="newPw2">Type it again</label>
+      <input id="newPw2" type="password" autocomplete="new-password" minlength="8" required>
+      <p id="newPwMsg" class="msg" role="alert"></p>
+      <button class="btn" type="submit" id="newPwBtn">Save password</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="app" hidden>
+    <header class="top">
+      <div class="wrap">
+        <div class="bar">
+          <span class="brand">Keyat team</span>
+          <span class="who"><span id="who"></span><button class="out" id="logout">Sign out</button></span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="listings" aria-selected="true">Listings</button>
+          <button role="tab" data-tab="checks" aria-selected="false">Checks</button>
+          <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="list" class="grid" aria-live="polite"></div>
+      <p id="empty" class="empty" hidden>Nothing waiting here.</p>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="vendor/supabase-2.120.0.js"></script>
+  <script src="admin-config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var sb = supabase.createClient(KEYAT.url, KEYAT.key);
+
+    var KIND = { id: 'Omang or passport + selfie', income: 'Proof of income', ref: 'Reference', reg: 'Registration / proof of address', biz: 'Business or bank details' };
+    var MOVER_KIND = { id: 'Mover: Omang or passport', reg: 'Mover: driver’s licence', biz: 'Mover: vehicle registration (blue book)' };
+    var TYPE = { room: 'One room', backyard: 'Backyard room', bachelor: 'Bachelor', studio: 'Studio', house: 'House' };
+
+    var $ = function (id) { return document.getElementById(id); };
+    var tab = 'listings';
+    var queue = { listings: [], checks: [], reports: [] };
+    var channel = null;
+
+    // ---------- small helpers (all user text goes in with textContent, never innerHTML) ----------
+    function el(tag, props, kids) {
+      var n = document.createElement(tag);
+      if (props) for (var k in props) {
+        if (k === 'text') n.textContent = props[k];
+        else if (k === 'class') n.className = props[k];
+        else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), props[k]);
+        else n.setAttribute(k, props[k]);
+      }
+      (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+      return n;
+    }
+    function btn(label, onClick, cls) { return el('button', { class: 'btn ' + (cls || ''), type: 'button', text: label, onclick: onClick }); }
+    function money(n) { return 'P' + Number(n || 0).toLocaleString('en-BW'); }
+    function when(iso) {
+      var d = new Date(iso);
+      return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function toast(text) {
+      var t = $('toast'); t.textContent = text; t.style.display = 'block';
+      clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, 4000);
+    }
+    function errText(e) { return (e && e.message) || 'Try again.'; }
+
+    /** Runs an action, then reloads. */
+    function act(fn, done) {
+      return fn().then(function (r) { if (r && r.error) throw r.error; if (done) toast(done); return load(); })
+        .catch(function (e) { toast('That didn’t work: ' + errText(e)); });
+    }
+
+    /** A private document, viewable for 10 minutes, opened in a new tab. */
+    function openDoc(path) {
+      var w = window.open('', '_blank');
+      sb.storage.from('documents').createSignedUrl(path, 600).then(function (r) {
+        if (r.error || !r.data) throw r.error || new Error('Couldn’t open that file.');
+        if (w) { w.opener = null; w.location = r.data.signedUrl; } else location.href = r.data.signedUrl;
+      }).catch(function (e) { if (w) w.close(); toast('Couldn’t open the file: ' + errText(e)); });
+    }
+
+    // ---------- data ----------
+    function load() {
+      return Promise.all([
+        sb.from('listings').select('id, owner_name, owner_role, type, area, rent, extras, deposit, photos, created_at, listing_private(plot, permission_path)').eq('status', 'review').order('created_at'),
+        sb.from('verifications').select('user_id, kind, files, details, created_at').eq('status', 'review').order('created_at'),
+        sb.from('reports').select('id, kind, subject, reason, details, reporter_id, listing_id, created_at').eq('status', 'open').order('created_at'),
+      ]).then(function (res) {
+        res.forEach(function (r) { if (r.error) throw r.error; });
+        var l = res[0].data || [], v = res[1].data || [], r = res[2].data || [];
+        var ids = Array.from(new Set(v.map(function (x) { return x.user_id; }).concat(r.map(function (x) { return x.reporter_id; })))).filter(Boolean);
+        var people = ids.length ? sb.from('profiles').select('id, name, role').in('id', ids) : Promise.resolve({ data: [] });
+        return people.then(function (p) {
+          var map = {};
+          (p.data || []).forEach(function (x) { map[x.id] = { name: x.name || 'No name', role: x.role || '' }; });
+          queue = {
+            listings: l.map(function (x) {
+              var priv = Array.isArray(x.listing_private) ? x.listing_private[0] : x.listing_private;
+              return { id: x.id, ownerName: x.owner_name || 'No name', ownerRole: x.owner_role, type: x.type, area: x.area, rent: x.rent, extras: x.extras, deposit: x.deposit,
+                photos: x.photos || [], plot: (priv && priv.plot) || '', permissionPath: (priv && priv.permission_path) || null, createdAt: x.created_at };
+            }),
+            checks: v.map(function (x) {
+              var who = map[x.user_id] || { name: 'Unknown', role: '' };
+              return { userId: x.user_id, name: who.name, role: who.role, kind: x.kind, files: x.files || [], details: x.details || {}, createdAt: x.created_at };
+            }),
+            reports: r.map(function (x) {
+              return { id: x.id, kind: x.kind, subject: x.subject, reason: x.reason, details: x.details, reporter: (map[x.reporter_id] || {}).name || 'Unknown', createdAt: x.created_at };
+            }),
+          };
+          render();
+        });
+      }).catch(function (e) { toast('Couldn’t load: ' + errText(e)); });
+    }
+
+    // ---------- cards ----------
+    function listingCard(l) {
+      var photos = el('div', { class: 'photos' });
+      l.photos.forEach(function (p) {
+        if (!/^https:\/\//.test(p)) return;
+        photos.appendChild(el('img', { src: p, alt: 'Listing photo', loading: 'lazy', onclick: function () { window.open(p, '_blank', 'noopener'); } }));
+      });
+      var doc = l.permissionPath
+        ? btn(l.ownerRole === 'agent' ? 'Open permission letter' : 'Open proof of ownership', function () { openDoc(l.permissionPath); }, 'outline')
+        : el('span', { class: 'warn', text: 'No ownership document' });
+      return el('article', { class: 'card' }, [
+        el('h3', { text: (TYPE[l.type] || l.type) + ', ' + l.area }),
+        el('p', { class: 'sub', text: l.ownerName + ' (' + l.ownerRole + ') · sent ' + when(l.createdAt) }),
+        el('p', { class: 'sub', text: 'Rent ' + money(l.rent) + ' + extras ' + money(l.extras) + ' · deposit ' + money(l.deposit) + ' · plot ' + (l.plot || 'not given') }),
+        l.photos.length ? photos : null,
+        el('div', { class: 'btns' }, [doc, btn('Approve', function () {
+          if (!confirm('Make this listing live? Tenants will see it in Search straight away.')) return;
+          act(function () { return sb.rpc('admin_set_listing_status', { p_listing: l.id, p_status: 'live' }); }, 'Listing is live.');
+        })]),
+      ]);
+    }
+
+    function checkCard(c) {
+      var d = c.details || {};
+      var card = el('article', { class: 'card' });
+      var title = (c.role === 'mover' && MOVER_KIND[c.kind]) || KIND[c.kind] || c.kind;
+      card.appendChild(el('h3', { text: title }));
+      card.appendChild(el('p', { class: 'sub', text: c.name + ' (' + c.role + ') · sent ' + when(c.createdAt) }));
+      if (c.kind === 'ref') {
+        card.appendChild(el('p', { class: 'sub', text: (d.name || '?') + ' · ' + (d.phone || '?') + ' · ' + (d.relation === 'employer' ? 'employer' : 'past landlord') + '. Call them to check.' }));
+      }
+      if (c.files.length) {
+        card.appendChild(el('div', { class: 'btns' }, c.files.map(function (f, i) {
+          return btn(c.kind === 'id' ? (i === 0 ? 'Open ID' : 'Open selfie') : 'Open file ' + (i + 1), function () { openDoc(f); }, 'outline');
+        })));
+      }
+      if (c.kind === 'id' && c.files[1]) {
+        card.appendChild(el('button', { class: 'link', type: 'button', text: 'Delete selfie after matching', onclick: function () {
+          if (!confirm('Delete the selfie? Do this after matching the face to the ID. It can’t be undone.')) return;
+          act(function () { return sb.storage.from('documents').remove([c.files[1]]); }, 'Selfie deleted.');
+        } }));
+      }
+      var note = el('textarea', { placeholder: 'Why? They’ll see this, e.g. The photo is blurry.', 'aria-label': 'Reason for rejecting', hidden: '' });
+      var row = el('div', { class: 'btns' });
+      function normal() {
+        note.hidden = true; row.textContent = '';
+        row.appendChild(btn('Reject', rejecting, 'outline'));
+        row.appendChild(btn('Approve', function () {
+          act(function () { return sb.rpc('admin_set_check', { p_user: c.userId, p_kind: c.kind, p_status: 'ok', p_note: null }); }, 'Approved.');
+        }));
+      }
+      function rejecting() {
+        note.hidden = false; note.focus(); row.textContent = '';
+        var send = btn('Send rejection', function () {
+          act(function () { return sb.rpc('admin_set_check', { p_user: c.userId, p_kind: c.kind, p_status: 'rejected', p_note: note.value.trim() }); }, 'Rejection sent.');
+        }, 'danger');
+        send.disabled = note.value.trim().length < 5;
+        note.oninput = function () { send.disabled = note.value.trim().length < 5; };
+        row.appendChild(btn('Back', normal, 'outline'));
+        row.appendChild(send);
+      }
+      card.appendChild(note);
+      card.appendChild(row);
+      normal();
+      return card;
+    }
+
+    function reportCard(r) {
+      var kind = r.kind === 'listing' ? 'Listing' : r.kind === 'person' ? 'Person' : 'General';
+      var note = el('input', { type: 'text', placeholder: 'What you did (for your records)', 'aria-label': 'What you did' });
+      return el('article', { class: 'card' }, [
+        el('h3', { text: r.reason }),
+        el('p', { class: 'sub', text: kind + (r.subject ? ': ' + r.subject : '') + ' · from ' + r.reporter + ' · ' + when(r.createdAt) }),
+        r.details ? el('p', { text: r.details, style: 'margin:0;white-space:pre-wrap' }) : null,
+        note,
+        el('div', { class: 'btns' }, [btn('Close report', function () {
+          act(function () { return sb.from('reports').update({ status: 'closed', keyat_note: note.value.trim() || null }).eq('id', r.id); }, 'Report closed.');
+        })]),
+      ]);
+    }
+
+    function render() {
+      document.querySelectorAll('.tabs button').forEach(function (b) {
+        var t = b.dataset.tab, n = queue[t].length;
+        b.textContent = (t === 'listings' ? 'Listings' : t === 'checks' ? 'Checks' : 'Reports') + (n ? ' (' + n + ')' : '');
+        b.setAttribute('aria-selected', String(t === tab));
+      });
+      // Keep anything being typed: only redraw when the user isn't in a text box.
+      var a = document.activeElement;
+      if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT') && $('list').contains(a)) { render.pending = true; return; }
+      render.pending = false;
+      var list = $('list'); list.textContent = '';
+      var items = queue[tab];
+      var make = tab === 'listings' ? listingCard : tab === 'checks' ? checkCard : reportCard;
+      items.forEach(function (x) { list.appendChild(make(x)); });
+      $('empty').hidden = items.length > 0;
+    }
+    document.addEventListener('focusout', function () { setTimeout(function () { if (render.pending) render(); }, 200); });
+
+    document.querySelectorAll('.tabs button').forEach(function (b) {
+      b.addEventListener('click', function () { tab = b.dataset.tab; render.pending = false; document.activeElement.blur(); render(); });
+    });
+
+    function watch() {
+      if (channel) return;
+      var t;
+      var again = function () { clearTimeout(t); t = setTimeout(load, 400); };
+      channel = sb.channel('admin-web-' + Math.random().toString(36).slice(2))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, again)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'verifications' }, again)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, again)
+        .subscribe();
+    }
+
+    // ---------- sign in ----------
+    function showLogin(msg) {
+      if (channel) { sb.removeChannel(channel); channel = null; }
+      $('app').hidden = true; $('login').hidden = false;
+      $('loginMsg').textContent = msg || '';
+    }
+    function start(session) {
+      if (!session) return showLogin();
+      sb.rpc('is_admin').then(function (r) {
+        if (r.error || r.data !== true) {
+          return sb.auth.signOut().then(function () { showLogin('This account isn’t on the Keyat team.'); });
+        }
+        $('who').textContent = session.user.email || '';
+        $('login').hidden = true; $('app').hidden = false;
+        load(); watch();
+      });
+    }
+
+    $('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      $('loginBtn').disabled = true; $('loginMsg').textContent = ''; $('loginMsg').style.color = '';
+      sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value })
+        .then(function (r) {
+          $('password').value = '';
+          if (r.error) throw r.error;
+          start(r.data.session);
+        })
+        .catch(function (e) { $('loginMsg').textContent = /invalid/i.test(errText(e)) ? 'Wrong email or password.' : errText(e); })
+        .finally(function () { $('loginBtn').disabled = false; });
+    });
+    $('logout').addEventListener('click', function () { sb.auth.signOut().then(function () { showLogin(); }); });
+
+    // ---------- forgot password: email a link back to this page, then set a new password ----------
+    $('forgot').addEventListener('click', function () {
+      var email = $('email').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) { $('loginMsg').textContent = 'Type your email above first.'; $('email').focus(); return; }
+      $('forgot').disabled = true;
+      sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
+        .then(function (r) {
+          if (r.error) throw r.error;
+          $('loginMsg').style.color = 'var(--plum)';
+          $('loginMsg').textContent = 'If that email has a Keyat account, a link is on its way. Open it on this computer.';
+        })
+        .catch(function (e) { $('loginMsg').style.color = ''; $('loginMsg').textContent = errText(e); })
+        .finally(function () { $('forgot').disabled = false; });
+    });
+
+    var recovering = /type=recovery/.test(location.hash);
+    function showNewPassword(session) {
+      $('app').hidden = true; $('login').hidden = false;
+      $('loginForm').hidden = true; $('newPwForm').hidden = false;
+      $('newPwWho').textContent = (session && session.user.email) || 'your account';
+      $('newPw').focus();
+    }
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (event === 'PASSWORD_RECOVERY') { recovering = true; showNewPassword(session); }
+    });
+    $('newPwForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var a = $('newPw').value, b = $('newPw2').value;
+      if (a.length < 8) { $('newPwMsg').textContent = 'Use at least 8 characters.'; return; }
+      if (a !== b) { $('newPwMsg').textContent = 'The two passwords don’t match.'; return; }
+      $('newPwBtn').disabled = true; $('newPwMsg').textContent = '';
+      sb.auth.updateUser({ password: a })
+        .then(function (r) {
+          $('newPw').value = ''; $('newPw2').value = '';
+          if (r.error) throw r.error;
+          recovering = false;
+          history.replaceState(null, '', location.pathname);
+          $('newPwForm').hidden = true; $('loginForm').hidden = false;
+          toast('Password saved.');
+          return sb.auth.getSession().then(function (s) { start(s.data.session); });
+        })
+        .catch(function (e) { $('newPwMsg').textContent = errText(e); })
+        .finally(function () { $('newPwBtn').disabled = false; });
+    });
+
+    sb.auth.getSession().then(function (r) {
+      if (recovering) showNewPassword(r.data.session);
+      else start(r.data.session);
+    });
+  })();
+  </script>
+</body>
+</html>
