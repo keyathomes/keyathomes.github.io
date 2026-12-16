@@ -128,6 +128,9 @@ p.sub { font-size: 18px; color: var(--muted); max-width: 40em; margin: -20px aut
 .getapp .card { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 36px 40px; background: var(--night); color: #fff; }
 .getapp h3 { margin: 0 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
 .getapp p { margin: 0; opacity: .85; }
+.getapp .install { margin: 14px 0; padding-left: 22px; opacity: .9; line-height: 1.6; }
+.getapp .small { font-size: 14px; opacity: .7; max-width: 560px; }
+.getapp .pill { flex-shrink: 0; }
 
 /* legal pages */
 main.doc-page { padding: 56px 0 80px; }
