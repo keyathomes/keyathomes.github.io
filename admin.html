@@ -137,6 +137,16 @@
     .promo .t small { color: var(--muted); font-size: 12.5px; }
     .promo select { width: auto; padding: 8px 10px; font-size: 13px; }
     .promo .btn { padding: 8px 14px; }
+    .promo .hrs { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+    .promo .hrs span { max-width: 220px; text-align: right; }
+    .promo .hrs input { padding: 7px 9px; font-size: 13px; }
+    .switch { position: relative; width: 40px; height: 24px; flex: none; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--line2); transition: background .15s; pointer-events: none; }
+    .switch span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+    .switch input:checked + span { background: var(--gold); }
+    .switch input:checked + span::after { transform: translateX(16px); background: var(--bg); }
+    .switch input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
     .people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .people > div { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); font-size: 13px; min-width: 0; }
     .people small { display: block; color: var(--dim); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
@@ -281,6 +291,7 @@
         <button role="tab" data-tab="reports" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="lbl">Reports</span><span class="short">Reports</span><span class="count"></span></button>
         <button role="tab" data-tab="stuck" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">No reply yet</span><span class="short">Waiting</span><span class="count"></span></button>
         <button role="tab" data-tab="ads" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6"/><path d="M18 6a7 7 0 0 1 0 12"/></svg><span class="lbl">Ads</span><span class="short">Ads</span><span class="count dim"></span></button>
+        <button role="tab" data-tab="reminders" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="lbl">Reminders</span><span class="short">Remind</span><span class="count dim"></span></button>
         <button role="tab" data-tab="users" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg><span class="lbl">Users</span><span class="short">Users</span><span class="count"></span></button>
       </nav>
       <div class="sideCard">
@@ -327,13 +338,14 @@
       reports: ['Reports', 'Reports and complaints from users'],
       stuck: ['No reply yet', 'Tenants waiting more than a day for a landlord, agent or mover'],
       ads: ['Ads', 'Banner ads, featured listings and sponsored movers'],
+      reminders: ['Reminders', 'Automatic push reminders when something is stuck'],
       users: ['Users', 'Sign-ups in the last 7 days, and suspended accounts'],
     };
-    var COLOR = { listings: 'var(--gold)', live: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', stuck: 'var(--sand)', users: 'var(--sand)', ads: 'var(--rose)' };
+    var COLOR = { listings: 'var(--gold)', live: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', stuck: 'var(--sand)', users: 'var(--sand)', ads: 'var(--rose)', reminders: 'var(--gold)' };
 
     var $ = function (id) { return document.getElementById(id); };
     var tab = 'overview';
-    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [] };
+    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [], remRules: [], remLog: [], remDue: [] };
     var showTest = false;
     var channel = null;
 
@@ -470,6 +482,9 @@
         sb.from('ads').select('*').order('created_at', { ascending: false }),
         sb.rpc('admin_ad_stats'),
         sb.from('movers').select('id, business_name, vehicle, areas, online, moves, rating_sum, rating_count, sponsored_until').order('business_name'),
+        sb.from('reminder_rules').select('*').order('sort'),
+        sb.rpc('admin_reminder_log', { p_days: 7 }),
+        sb.rpc('run_reminders', { p_send: false }),
       ]).then(function (res) {
         res.forEach(function (r) { if (r.error) throw r.error; });
         var l = res[0].data || [], v = res[1].data || [];
@@ -496,6 +511,9 @@
             ads: res[7].data || [],
             adStats: (res[8].data || []).reduce(function (m, s) { m[s.ad_id] = s; return m; }, {}),
             movers: res[9].data || [],
+            remRules: res[10].data || [],
+            remLog: res[11].data || [],
+            remDue: res[12].data || [],
           };
           render();
         });
@@ -918,6 +936,86 @@
       return i;
     }
 
+    // ---------- reminders ----------
+    function hoursText(h) { return h % 24 === 0 ? (h / 24) + (h === 24 ? ' day' : ' days') : h + (h === 1 ? ' hour' : ' hours'); }
+    function renderReminders(list) {
+      var rules = queue.remRules, log = queue.remLog, due = queue.remDue;
+      var byRule = {}; log.forEach(function (s) { byRule[s.rule] = (byRule[s.rule] || 0) + 1; });
+      var titleOf = {}; rules.forEach(function (r) { titleOf[r.key] = r.title; });
+      var people = {}; log.forEach(function (s) { people[s.user_id] = 1; });
+
+      var head = el('section', { class: 'panel promoBox' }, [
+        el('p', { class: 'sub', text: 'Keyat checks every hour and sends a push reminder to whoever can fix something stuck. Each thing is reminded once, at most 2 reminders per person a day, only between 07:00 and 20:00, never to test or suspended accounts.' }),
+        el('div', { class: 'kpis', style: 'margin-top:4px' }, [
+          el('div', { class: 'kpi' }, [el('small', { text: 'Sent, last 7 days' }), el('b', { text: String(log.length) })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'People reminded' }), el('b', { text: String(Object.keys(people).length) })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'Due now' }), el('b', { text: String(due.length), style: 'color:var(--rose)' })]),
+        ]),
+      ]);
+      list.appendChild(head);
+
+      // Due now
+      list.appendChild(el('div', { class: 'group adsHead' }, [
+        el('span', { text: 'DUE NOW (' + due.length + ')' }),
+        due.length ? btn('Send these now', function (e) {
+          var h = new Date().getHours();
+          if (h < 7 || h >= 20) return toast('It’s quiet hours (20:00 to 07:00). These go out in the morning.');
+          if (!confirm('Send ' + due.length + ' reminder' + (due.length === 1 ? '' : 's') + ' now?')) return;
+          e.target.disabled = true;
+          act(function () { return sb.rpc('run_reminders', { p_send: true }); }, 'Reminders sent.');
+        }) : null,
+      ]));
+      var dbox = el('section', { class: 'panel promoBox' });
+      if (!due.length) dbox.appendChild(el('p', { class: 'sub', text: 'Nothing is due right now.' }));
+      due.forEach(function (d) {
+        dbox.appendChild(el('div', { class: 'promo' }, [
+          el('div', { class: 't' }, [el('b', { text: d.name + ': ' + d.title }, [tag(titleOf[d.rule] || d.rule, 'test')]), el('small', { text: d.body })]),
+        ]));
+      });
+      list.appendChild(dbox);
+
+      // Rules
+      list.appendChild(el('p', { class: 'group', text: 'KINDS OF REMINDER' }));
+      var rbox = el('section', { class: 'panel promoBox' });
+      rules.forEach(function (r) {
+        var on = el('input', { type: 'checkbox', 'aria-label': 'Send “' + r.title + '”' }); on.checked = r.active;
+        on.addEventListener('change', function () {
+          act(function () { return sb.from('reminder_rules').update({ active: on.checked }).eq('key', r.key); }, on.checked ? '“' + r.title + '” is on.' : '“' + r.title + '” is off.');
+        });
+        var hrs = el('input', { type: 'number', min: '1', max: '2160', value: String(r.after_hours), 'aria-label': r.hours_label, style: 'width:90px' });
+        var save = btn('Save', function () {
+          var v = parseInt(hrs.value, 10);
+          if (!(v >= 1 && v <= 2160)) return toast('Pick between 1 and 2160 hours.');
+          act(function () { return sb.from('reminder_rules').update({ after_hours: v }).eq('key', r.key); }, 'Now ' + hoursText(v) + '.');
+        }, 'outline');
+        save.hidden = true;
+        hrs.addEventListener('input', function () { save.hidden = parseInt(hrs.value, 10) === r.after_hours; });
+        rbox.appendChild(el('div', { class: 'promo' + (r.active ? ' on' : '') }, [
+          el('label', { class: 'switch' }, [on, el('span')]),
+          el('div', { class: 't' }, [
+            el('b', { text: r.title }, [byRule[r.key] ? tag(byRule[r.key] + ' this week') : null]),
+            el('small', { text: r.about }),
+          ]),
+          el('label', { class: 'fld hrs' }, [el('span', { text: r.hours_label + ' (' + hoursText(r.after_hours) + ')' }), hrs]),
+          save,
+        ]));
+      });
+      list.appendChild(rbox);
+
+      // Log
+      list.appendChild(el('p', { class: 'group', text: 'SENT IN THE LAST 7 DAYS' }));
+      var lbox = el('section', { class: 'panel promoBox' });
+      if (!log.length) lbox.appendChild(el('p', { class: 'sub', text: 'None yet.' }));
+      log.slice(0, 100).forEach(function (s) {
+        lbox.appendChild(el('div', { class: 'promo' }, [
+          el('div', { class: 't' }, [el('b', { text: s.name + ' (' + s.role + '): ' + s.title }), el('small', { text: s.body })]),
+          el('small', { class: 'sub', text: when(s.sent_at), style: 'white-space:nowrap' }),
+        ]));
+      });
+      list.appendChild(lbox);
+      $('empty').hidden = true;
+    }
+
     // ---------- overview ----------
     function go(t) { tab = t; $('q').value = ''; render.keep = false; render(); window.scrollTo(0, 0); }
     function panel(cls, kids) { return el('section', { class: 'panel ' + cls }, kids); }
@@ -1047,13 +1145,14 @@
           : t === 'stuck' ? stuckShown().length
           : t === 'live' ? queue.live.filter(function (l) { return l.status === 'live'; }).length
           : t === 'ads' ? queue.ads.filter(function (a) { return adState(a)[0] === 'Running'; }).length
+          : t === 'reminders' ? queue.remDue.length
           : queue[t].length;
         b.querySelector('.count').textContent = n ? String(n) : '';
         b.setAttribute('aria-selected', String(t === tab));
       });
       $('title').textContent = TABS[tab][0];
       $('subtitle').textContent = TABS[tab][1];
-      $('searchBox').hidden = tab === 'overview' || tab === 'ads';
+      $('searchBox').hidden = tab === 'overview' || tab === 'ads' || tab === 'reminders';
       var waiting = waitingTotal();
       document.title = (waiting ? '(' + waiting + ') ' : '') + 'Keyat team';
       // Keep anything being typed: only redraw when the user isn't in a text box.
@@ -1071,6 +1170,7 @@
       if (tab === 'stuck') { renderStuck(list); return applySearch(); }
       if (tab === 'live') { renderLive(list); return applySearch(); }
       if (tab === 'ads') return renderAds(list);
+      if (tab === 'reminders') return renderReminders(list);
       var items = queue[tab];
       var make = tab === 'listings' ? listingCard : tab === 'checks' ? checkCard : reportCard;
       items.forEach(function (x) { list.appendChild(make(x)); });
