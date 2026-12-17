@@ -345,7 +345,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
     var tab = 'overview';
-    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [], remRules: [], remLog: [], remDue: [] };
+    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [], remRules: [], remLog: [], remDue: [], birthdays: [], emailStatus: null };
     var showTest = false;
     var channel = null;
 
@@ -485,6 +485,8 @@
         sb.from('reminder_rules').select('*').order('sort'),
         sb.rpc('admin_reminder_log', { p_days: 7 }),
         sb.rpc('run_reminders', { p_send: false }),
+        sb.rpc('admin_birthdays', { p_days: 30 }),
+        sb.rpc('admin_email_status'),
       ]).then(function (res) {
         res.forEach(function (r) { if (r.error) throw r.error; });
         var l = res[0].data || [], v = res[1].data || [];
@@ -514,6 +516,8 @@
             remRules: res[10].data || [],
             remLog: res[11].data || [],
             remDue: res[12].data || [],
+            birthdays: res[13].data || [],
+            emailStatus: (res[14].data || [])[0] || null,
           };
           render();
         });
@@ -953,6 +957,32 @@
         ]),
       ]);
       list.appendChild(head);
+
+      // Email and birthdays
+      var es = queue.emailStatus;
+      var ebox = el('section', { class: 'panel promoBox' });
+      if (es) {
+        ebox.appendChild(el('div', { class: 'kpis', style: 'margin-top:0' }, [
+          el('div', { class: 'kpi' }, [el('small', { text: 'Email' }), el('b', { text: es.ready ? 'Set up' : 'Not set up', style: 'color:' + (es.ready ? 'var(--gold)' : 'var(--coral)') })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'Gave a birthday' }), el('b', { text: es.with_birthday + ' of ' + es.people })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'Agreed to emails' }), el('b', { text: String(es.email_ok) })]),
+        ]));
+        if (!es.ready) ebox.appendChild(el('p', { class: 'sub', text: 'Until email is set up, welcome and birthday messages go out as push notifications only. Set it up once in Brevo (free, 300 emails a day), then save the key in Supabase: see supabase/greetings.sql.' }));
+      }
+      var bd = queue.birthdays.filter(function (b) { return !b.is_test; });
+      ebox.appendChild(el('p', { class: 'sub', style: 'margin-top:6px;font-weight:700;color:var(--text)', text: bd.length ? 'Birthdays in the next 30 days' : 'No birthdays in the next 30 days.' }));
+      var todayIso = new Date().toISOString().slice(0, 10);
+      bd.forEach(function (b) {
+        var isToday = b.next_birthday === todayIso;
+        ebox.appendChild(el('div', { class: 'promo' + (isToday ? ' on' : '') }, [
+          el('div', { class: 't' }, [
+            el('b', { text: b.name + (isToday ? ' 🎂' : '') }, [isToday ? tag('Today') : null]),
+            el('small', { text: b.role + ' · turns ' + b.age + ' on ' + dayStr(b.next_birthday) + (b.email_ok ? ' · gets an email' : ' · push only') }),
+          ]),
+        ]));
+      });
+      list.appendChild(el('p', { class: 'group', text: 'WELCOME AND BIRTHDAYS' }));
+      list.appendChild(ebox);
 
       // Due now
       list.appendChild(el('div', { class: 'group adsHead' }, [
