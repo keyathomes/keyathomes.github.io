@@ -116,6 +116,27 @@
     .quote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--line2); color: var(--text); font-size: 14px; white-space: pre-wrap; }
     .note { margin: 0; font-size: 13px; padding: 8px 12px; border-radius: 10px; background: var(--coral-soft); color: #FFC2C7; }
     a.btn { text-decoration: none; display: inline-block; }
+    .adImg { width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); }
+    .adsHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .adsHead .btn { letter-spacing: 0; }
+    .formGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; }
+    .formCol { display: flex; flex-direction: column; gap: 12px; }
+    .fld { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .fld small { font-weight: 500; color: var(--dim); font-size: 12px; }
+    .fld input[type=file] { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .checks { display: flex; gap: 16px; flex-wrap: wrap; }
+    .checks label { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; cursor: pointer; }
+    .adDrop { min-height: 120px; border-radius: 12px; border: 1.5px dashed var(--line2); display: grid; place-items: center; color: var(--dim); font-size: 13px; overflow: hidden; }
+    input[type=date], input[type=number], select { font: inherit; font-size: 14.5px; padding: 10px 13px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); color: var(--text); color-scheme: dark; width: 100%; }
+    .promoBox { grid-column: 1 / -1; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .promo { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); }
+    .promo.on { border-color: rgba(232,191,92,.45); background: linear-gradient(90deg, rgba(232,191,92,.10), var(--bg2)); }
+    .promo .t { flex: 1; min-width: 0; }
+    .promo .t b { display: block; font-size: 14px; }
+    .promo .t small { color: var(--muted); font-size: 12.5px; }
+    .promo select { width: auto; padding: 8px 10px; font-size: 13px; }
+    .promo .btn { padding: 8px 14px; }
     .people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .people > div { padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); font-size: 13px; min-width: 0; }
     .people small { display: block; color: var(--dim); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
@@ -205,6 +226,9 @@
       .nav button .lbl { display: none; }
       .nav button .short { display: block; }
       .people { grid-template-columns: 1fr; }
+      .formGrid { grid-template-columns: 1fr; }
+      .promo { flex-wrap: wrap; }
+      .promo .t { flex-basis: 100%; }
       .nav button .count { position: absolute; top: 2px; right: 50%; transform: translateX(22px); min-width: 18px; padding: 0 5px; font-size: 10.5px; }
       .topbar { padding: 14px 16px; flex-wrap: wrap; }
       .topbar h1 { font-size: 19px; }
@@ -256,6 +280,7 @@
         <button role="tab" data-tab="checks" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span class="lbl">Checks</span><span class="short">Checks</span><span class="count"></span></button>
         <button role="tab" data-tab="reports" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="lbl">Reports</span><span class="short">Reports</span><span class="count"></span></button>
         <button role="tab" data-tab="stuck" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lbl">No reply yet</span><span class="short">Waiting</span><span class="count"></span></button>
+        <button role="tab" data-tab="ads" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6"/><path d="M18 6a7 7 0 0 1 0 12"/></svg><span class="lbl">Ads</span><span class="short">Ads</span><span class="count dim"></span></button>
         <button role="tab" data-tab="users" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg><span class="lbl">Users</span><span class="short">Users</span><span class="count"></span></button>
       </nav>
       <div class="sideCard">
@@ -301,13 +326,14 @@
       checks: ['Checks', 'Documents users sent: IDs, income, references, mover papers'],
       reports: ['Reports', 'Reports and complaints from users'],
       stuck: ['No reply yet', 'Tenants waiting more than a day for a landlord, agent or mover'],
+      ads: ['Ads', 'Banner ads, featured listings and sponsored movers'],
       users: ['Users', 'Sign-ups in the last 7 days, and suspended accounts'],
     };
-    var COLOR = { listings: 'var(--gold)', live: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', stuck: 'var(--sand)', users: 'var(--sand)' };
+    var COLOR = { listings: 'var(--gold)', live: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', stuck: 'var(--sand)', users: 'var(--sand)', ads: 'var(--rose)' };
 
     var $ = function (id) { return document.getElementById(id); };
     var tab = 'overview';
-    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [] };
+    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [] };
     var showTest = false;
     var channel = null;
 
@@ -438,9 +464,12 @@
         sb.from('verifications').select('user_id, kind, files, details, created_at').eq('status', 'review').order('created_at'),
         sb.rpc('admin_open_reports'),
         sb.rpc('admin_new_users', { p_days: 7 }),
-        sb.from('listings').select('id, owner_id, owner_name, owner_role, type, area, rent, extras, photos, status, keyat_note, hidden_by_suspension, views, reqs, created_at, updated_at').in('status', ['live', 'hidden']).order('created_at', { ascending: false }).limit(500),
+        sb.from('listings').select('id, owner_id, owner_name, owner_role, type, area, rent, extras, photos, status, keyat_note, hidden_by_suspension, views, reqs, featured_until, created_at, updated_at').in('status', ['live', 'hidden']).order('created_at', { ascending: false }).limit(500),
         sb.rpc('admin_stuck', { p_hours: 24 }),
         sb.rpc('admin_suspended_users'),
+        sb.from('ads').select('*').order('created_at', { ascending: false }),
+        sb.rpc('admin_ad_stats'),
+        sb.from('movers').select('id, business_name, vehicle, areas, online, moves, rating_sum, rating_count, sponsored_until').order('business_name'),
       ]).then(function (res) {
         res.forEach(function (r) { if (r.error) throw r.error; });
         var l = res[0].data || [], v = res[1].data || [];
@@ -464,6 +493,9 @@
             live: res[4].data || [],
             stuck: (res[5].data || []).map(function (x) { x.createdAt = x.since; return x; }),
             suspended: res[6].data || [],
+            ads: res[7].data || [],
+            adStats: (res[8].data || []).reduce(function (m, s) { m[s.ad_id] = s; return m; }, {}),
+            movers: res[9].data || [],
           };
           render();
         });
@@ -680,6 +712,212 @@
       $('empty').hidden = queue.live.length > 0;
     }
 
+    // ---------- ads ----------
+    var PLACE = { home: 'Home', search: 'Search', moves: 'Moves' };
+    var DAY_MS = 24 * 3600 * 1000;
+    function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function blankAd() { return { id: null, title: '', advertiser: '', link: '', placements: { home: true, search: true, moves: false }, starts_on: today(), ends_on: '', price: '', image_url: '', file: null, preview: '' }; }
+    var adForm = null; // the banner being written, kept here so a refresh doesn't wipe it
+    function adState(a) {
+      var t = today();
+      if (!a.active) return ['Paused', 'test'];
+      if (a.starts_on > t) return ['Starts ' + a.starts_on.slice(8) + '/' + a.starts_on.slice(5, 7), 'warnTag'];
+      if (a.ends_on && a.ends_on < t) return ['Ended', 'bad'];
+      return ['Running', ''];
+    }
+    function dayStr(d) { return d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+    function until(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+
+    function adCard(a) {
+      var st = adState(a), s = queue.adStats[a.id] || { views: 0, taps: 0, views_7d: 0, taps_7d: 0 };
+      var rate = s.views ? (s.taps / s.views * 100).toFixed(1) + '%' : '–';
+      var card = el('article', { class: 'card', style: '--accent:' + COLOR.ads }, [
+        el('img', { class: 'adImg', src: a.image_url, alt: a.title, loading: 'lazy' }),
+        el('h3', { text: a.title }, [tag(st[0], st[1])]),
+        el('p', { class: 'sub', text: (a.advertiser || 'Keyat') + (a.price ? ' · paid ' + money(a.price) : '') }),
+        el('p', { class: 'sub', text: 'Shows on ' + a.placements.map(function (p) { return PLACE[p] || p; }).join(', ') + ' · ' + dayStr(a.starts_on) + (a.ends_on ? ' to ' + dayStr(a.ends_on) : ', no end date') }),
+        a.link ? el('p', { class: 'sub', text: 'Opens ' + a.link, style: 'word-break:break-all' }) : el('p', { class: 'sub', text: 'No link (picture only)' }),
+        el('div', { class: 'kpis', style: 'margin-top:4px' }, [
+          el('div', { class: 'kpi' }, [el('small', { text: 'Views' }), el('b', { text: String(s.views) })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'Taps' }), el('b', { text: String(s.taps) })]),
+          el('div', { class: 'kpi' }, [el('small', { text: 'Tap rate' }), el('b', { text: rate, style: 'color:var(--rose)' })]),
+        ]),
+        el('p', { class: 'sub', text: 'Last 7 days: ' + s.views_7d + ' views, ' + s.taps_7d + ' taps' }),
+      ]);
+      card.appendChild(el('div', { class: 'btns' }, [
+        btn('Edit', function () {
+          adForm = { id: a.id, title: a.title, advertiser: a.advertiser, link: a.link || '', placements: { home: a.placements.indexOf('home') >= 0, search: a.placements.indexOf('search') >= 0, moves: a.placements.indexOf('moves') >= 0 },
+            starts_on: a.starts_on, ends_on: a.ends_on || '', price: a.price ? String(a.price) : '', image_url: a.image_url, file: null, preview: a.image_url };
+          render(); window.scrollTo(0, 0);
+        }, 'outline'),
+        btn(a.active ? 'Pause' : 'Resume', function () {
+          act(function () { return sb.from('ads').update({ active: !a.active }).eq('id', a.id); }, a.active ? 'Banner paused.' : 'Banner is back on.');
+        }, 'outline'),
+        btn('Delete', function () {
+          if (!confirm('Delete “' + a.title + '” and its numbers? This can’t be undone. Pause it instead if you might use it again.')) return;
+          var path = (a.image_url.split('/storage/v1/object/public/ads/')[1] || '').split('?')[0];
+          act(function () {
+            return sb.from('ads').delete().eq('id', a.id).then(function (r) {
+              if (r.error) throw r.error;
+              return path ? sb.storage.from('ads').remove([decodeURIComponent(path)]) : r;
+            });
+          }, 'Banner deleted.');
+        }, 'danger'),
+      ]));
+      return card;
+    }
+
+    function adFormCard() {
+      var f = adForm;
+      var card = el('article', { class: 'card adForm', style: '--accent:var(--gold);grid-column:1/-1' });
+      card.appendChild(el('h3', { text: f.id ? 'Edit banner' : 'New banner' }));
+      function field(label, input, hint) {
+        return el('label', { class: 'fld' }, [el('span', { text: label }), input, hint ? el('small', { text: hint }) : null]);
+      }
+      function text(key, ph, type) {
+        var i = el('input', { type: type || 'text', placeholder: ph || '', value: f[key] });
+        i.addEventListener('input', function () { f[key] = i.value; });
+        return i;
+      }
+      var img = el('div', { class: 'adDrop' });
+      function showImg() {
+        img.textContent = '';
+        if (f.preview) img.appendChild(el('img', { class: 'adImg', src: f.preview, alt: 'Banner preview' }));
+        else img.appendChild(el('span', { text: 'No picture yet' }));
+      }
+      showImg();
+      var file = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+      file.addEventListener('change', function () {
+        var x = file.files && file.files[0];
+        if (!x) return;
+        if (x.size > 2 * 1024 * 1024) { toast('That picture is over 2 MB. Make it smaller first.'); file.value = ''; return; }
+        f.file = x; f.preview = URL.createObjectURL(x); showImg();
+      });
+      var places = el('div', { class: 'checks' }, Object.keys(PLACE).map(function (p) {
+        var c = el('input', { type: 'checkbox' }); c.checked = !!f.placements[p];
+        c.addEventListener('change', function () { f.placements[p] = c.checked; });
+        return el('label', {}, [c, el('span', { text: PLACE[p] })]);
+      }));
+      card.appendChild(el('div', { class: 'formGrid' }, [
+        el('div', {}, [img, field('Picture', file, 'Wide banner, about 3:1 (e.g. 1200 × 400). PNG, JPG or WebP, under 2 MB.')]),
+        el('div', { class: 'formCol' }, [
+          field('Title', text('title', 'e.g. 10% off moving boxes'), 'For you and for screen readers. It isn’t printed on the banner.'),
+          field('Advertiser', text('advertiser', 'e.g. Gabs Furniture')),
+          field('Link when tapped (optional)', text('link', 'https://… or tel:+26771234567'), 'A website, a WhatsApp link (https://wa.me/267…) or a phone number.'),
+          field('Where it shows', places),
+          el('div', { class: 'two' }, [field('From', text('starts_on', '', 'date')), field('Until (optional)', text('ends_on', '', 'date'))]),
+          field('Price paid, for your records (optional)', text('price', 'e.g. 500', 'number')),
+        ]),
+      ]));
+      card.appendChild(el('div', { class: 'btns' }, [
+        btn('Cancel', function () { adForm = null; render(); }, 'outline'),
+        btn(f.id ? 'Save changes' : 'Publish banner', saveAd),
+      ]));
+      return card;
+    }
+
+    function saveAd(e) {
+      var f = adForm, b = e.target;
+      var placements = Object.keys(PLACE).filter(function (p) { return f.placements[p]; });
+      var link = f.link.trim();
+      if (/^\+?[0-9 ]{6,20}$/.test(link)) link = 'tel:' + link.replace(/ /g, '');
+      if (f.title.trim().length < 2) return toast('Give it a title.');
+      if (!f.file && !f.image_url) return toast('Pick a picture.');
+      if (!placements.length) return toast('Pick at least one place for it to show.');
+      if (link && !/^(https:\/\/|tel:\+?[0-9]{6,20}$)/.test(link)) return toast('The link must start with https:// or be a phone number.');
+      if (f.ends_on && f.ends_on < f.starts_on) return toast('The end date is before the start date.');
+      b.disabled = true;
+      var up = f.file
+        ? (function () {
+            var ext = (f.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z]/g, '') || 'jpg';
+            var path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            return sb.storage.from('ads').upload(path, f.file, { contentType: f.file.type, upsert: false }).then(function (r) {
+              if (r.error) throw r.error;
+              return sb.storage.from('ads').getPublicUrl(path).data.publicUrl;
+            });
+          })()
+        : Promise.resolve(f.image_url);
+      up.then(function (url) {
+        var row = { title: f.title.trim(), advertiser: f.advertiser.trim(), image_url: url, link: link || null, placements: placements,
+          starts_on: f.starts_on || today(), ends_on: f.ends_on || null, price: Math.max(0, parseInt(f.price, 10) || 0) };
+        return f.id ? sb.from('ads').update(row).eq('id', f.id) : sb.from('ads').insert(row);
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        toast(f.id ? 'Banner saved.' : 'Banner published. It shows in the app within a few minutes.');
+        adForm = null; render.keep = false; return load();
+      }).catch(function (err) { toast('Couldn’t save: ' + errText(err)); b.disabled = false; });
+    }
+
+    function promoRow(title, sub, untilIso, onDays, badge) {
+      var on = untilIso && new Date(untilIso) > new Date();
+      var sel = el('select', { 'aria-label': 'How long' }, [7, 14, 30].map(function (d) { return el('option', { value: String(d), text: d + ' days' }); }));
+      return el('div', { class: 'promo' + (on ? ' on' : '') }, [
+        el('div', { class: 't' }, [el('b', { text: title }, [on ? tag(badge + ' until ' + until(untilIso)) : null]), el('small', { text: sub })]),
+        sel,
+        btn(on ? 'Add time' : badge === 'Featured' ? 'Feature' : 'Sponsor', function () { onDays(parseInt(sel.value, 10)); }, on ? 'outline' : ''),
+        on ? btn('Stop', function () { if (confirm('Stop this now?')) onDays(0); }, 'outline') : null,
+      ]);
+    }
+
+    function renderAds(list) {
+      // Banners
+      list.appendChild(el('div', { class: 'group adsHead' }, [
+        el('span', { text: 'BANNER ADS (' + queue.ads.length + ')' }),
+        adForm ? null : btn('+ New banner', function () { adForm = blankAd(); render(); }),
+      ]));
+      if (adForm) list.appendChild(adFormCard());
+      if (!queue.ads.length && !adForm) list.appendChild(el('p', { class: 'sub', style: 'grid-column:1/-1', text: 'No banners yet. They show at the top of Home, Search or Moves in the app, for Keyat news or paying businesses.' }));
+      queue.ads.forEach(function (a) { list.appendChild(adCard(a)); });
+
+      // Featured listings
+      var q = (adsFilter.listings || '').toLowerCase();
+      var liveOnes = queue.live.filter(function (l) { return l.status === 'live'; })
+        .sort(function (a, b) { return (b.featured_until && new Date(b.featured_until) > new Date() ? 1 : 0) - (a.featured_until && new Date(a.featured_until) > new Date() ? 1 : 0); });
+      var featuredCount = liveOnes.filter(function (l) { return l.featured_until && new Date(l.featured_until) > new Date(); }).length;
+      list.appendChild(el('p', { class: 'group', text: 'FEATURED LISTINGS (' + featuredCount + ' NOW)' }));
+      var box = el('section', { class: 'panel promoBox' });
+      box.appendChild(el('p', { class: 'sub', text: 'Featured listings show first in Search and on Home, with a gold “Featured” badge. The owner gets a notification.' }));
+      box.appendChild(filterInput('listings', 'Find a live listing: area, owner, type…'));
+      var shownL = liveOnes.filter(function (l) { return !q || ((TYPE[l.type] || l.type) + ' ' + l.area + ' ' + l.owner_name).toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
+      shownL.forEach(function (l) {
+        box.appendChild(promoRow((TYPE[l.type] || l.type) + ', ' + l.area, (l.owner_name || 'No name') + ' (' + l.owner_role + ') · ' + money(l.rent) + ' · ' + l.views + ' views', l.featured_until, function (days) {
+          act(function () { return sb.rpc('admin_feature_listing', { p_listing: l.id, p_days: days }); }, days ? 'Featured for ' + days + ' more days.' : 'No longer featured.');
+        }, 'Featured'));
+      });
+      if (!shownL.length) box.appendChild(el('p', { class: 'sub', text: 'No live listings match.' }));
+      list.appendChild(box);
+
+      // Sponsored movers
+      var qm = (adsFilter.movers || '').toLowerCase();
+      var sponsoredCount = queue.movers.filter(function (m) { return m.sponsored_until && new Date(m.sponsored_until) > new Date(); }).length;
+      list.appendChild(el('p', { class: 'group', text: 'SPONSORED MOVERS (' + sponsoredCount + ' NOW)' }));
+      var mbox = el('section', { class: 'panel promoBox' });
+      mbox.appendChild(el('p', { class: 'sub', text: 'A sponsored mover’s offers show first to tenants, with a “Sponsored” badge. The mover gets a notification.' }));
+      mbox.appendChild(filterInput('movers', 'Find a mover…'));
+      var shownM = queue.movers.filter(function (m) { return !qm || (m.business_name + ' ' + m.areas).toLowerCase().indexOf(qm) >= 0; });
+      shownM.forEach(function (m) {
+        var rating = m.rating_count ? '★ ' + (m.rating_sum / m.rating_count).toFixed(1) + ' (' + m.rating_count + ')' : 'no ratings yet';
+        mbox.appendChild(promoRow(m.business_name, (VEHICLE[m.vehicle] || m.vehicle) + ' · ' + m.moves + ' moves · ' + rating + (m.online ? '' : ' · offline'), m.sponsored_until, function (days) {
+          act(function () { return sb.rpc('admin_sponsor_mover', { p_mover: m.id, p_days: days }); }, days ? 'Sponsored for ' + days + ' more days.' : 'No longer sponsored.');
+        }, 'Sponsored'));
+      });
+      if (!shownM.length) mbox.appendChild(el('p', { class: 'sub', text: queue.movers.length ? 'No movers match.' : 'No movers have signed up yet.' }));
+      list.appendChild(mbox);
+      $('empty').hidden = true;
+    }
+    var VEHICLE = { bakkie: 'Bakkie', small_truck: 'Small truck', big_truck: 'Big truck' };
+    var adsFilter = {};
+    function filterInput(key, ph) {
+      var i = el('input', { type: 'search', placeholder: ph, value: adsFilter[key] || '', 'aria-label': ph });
+      i.addEventListener('input', function () {
+        adsFilter[key] = i.value;
+        clearTimeout(filterInput.t);
+        filterInput.t = setTimeout(function () { render.force = true; render(); var j = document.querySelector('input[data-f="' + key + '"]'); if (j) { j.focus(); j.setSelectionRange(j.value.length, j.value.length); } }, 250);
+      });
+      i.setAttribute('data-f', key);
+      return i;
+    }
+
     // ---------- overview ----------
     function go(t) { tab = t; $('q').value = ''; render.keep = false; render(); window.scrollTo(0, 0); }
     function panel(cls, kids) { return el('section', { class: 'panel ' + cls }, kids); }
@@ -808,18 +1046,20 @@
           : t === 'users' ? newToday()
           : t === 'stuck' ? stuckShown().length
           : t === 'live' ? queue.live.filter(function (l) { return l.status === 'live'; }).length
+          : t === 'ads' ? queue.ads.filter(function (a) { return adState(a)[0] === 'Running'; }).length
           : queue[t].length;
         b.querySelector('.count').textContent = n ? String(n) : '';
         b.setAttribute('aria-selected', String(t === tab));
       });
       $('title').textContent = TABS[tab][0];
       $('subtitle').textContent = TABS[tab][1];
-      $('searchBox').hidden = tab === 'overview';
+      $('searchBox').hidden = tab === 'overview' || tab === 'ads';
       var waiting = waitingTotal();
       document.title = (waiting ? '(' + waiting + ') ' : '') + 'Keyat team';
       // Keep anything being typed: only redraw when the user isn't in a text box.
       var a = document.activeElement;
-      if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')) && $('list').contains(a)) { render.pending = true; return; }
+      if (!render.force && a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'file')) && $('list').contains(a)) { render.pending = true; return; }
+      render.force = false;
       // Same if a reason box is open (someone started rejecting or suspending).
       var open = Array.prototype.some.call(document.querySelectorAll('#list textarea'), function (t) { return !t.hidden; });
       if (open && render.keep) { render.pending = true; return; }
@@ -830,6 +1070,7 @@
       if (tab === 'users') { renderUsers(list); return applySearch(); }
       if (tab === 'stuck') { renderStuck(list); return applySearch(); }
       if (tab === 'live') { renderLive(list); return applySearch(); }
+      if (tab === 'ads') return renderAds(list);
       var items = queue[tab];
       var make = tab === 'listings' ? listingCard : tab === 'checks' ? checkCard : reportCard;
       items.forEach(function (x) { list.appendChild(make(x)); });
