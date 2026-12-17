@@ -735,10 +735,10 @@
     }
 
     // ---------- ads ----------
-    var PLACE = { home: 'Home', search: 'Search', moves: 'Moves' };
+    var PLACE = { home: 'Home', search: 'Search', speed: 'Speed Rent', moves: 'Moves' };
     var DAY_MS = 24 * 3600 * 1000;
     function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-    function blankAd() { return { id: null, title: '', advertiser: '', link: '', placements: { home: true, search: true, moves: false }, starts_on: today(), ends_on: '', price: '', image_url: '', file: null, preview: '' }; }
+    function blankAd() { return { id: null, title: '', advertiser: '', link: '', placements: { home: true, search: true, speed: false, moves: false }, starts_on: today(), ends_on: '', price: '', image_url: '', file: null, preview: '' }; }
     var adForm = null; // the banner being written, kept here so a refresh doesn't wipe it
     function adState(a) {
       var t = today();
@@ -768,7 +768,7 @@
       ]);
       card.appendChild(el('div', { class: 'btns' }, [
         btn('Edit', function () {
-          adForm = { id: a.id, title: a.title, advertiser: a.advertiser, link: a.link || '', placements: { home: a.placements.indexOf('home') >= 0, search: a.placements.indexOf('search') >= 0, moves: a.placements.indexOf('moves') >= 0 },
+          adForm = { id: a.id, title: a.title, advertiser: a.advertiser, link: a.link || '', placements: { home: a.placements.indexOf('home') >= 0, search: a.placements.indexOf('search') >= 0, speed: a.placements.indexOf('speed') >= 0, moves: a.placements.indexOf('moves') >= 0 },
             starts_on: a.starts_on, ends_on: a.ends_on || '', price: a.price ? String(a.price) : '', image_url: a.image_url, file: null, preview: a.image_url };
           render(); window.scrollTo(0, 0);
         }, 'outline'),
@@ -888,7 +888,7 @@
         adForm ? null : btn('+ New banner', function () { adForm = blankAd(); render(); }),
       ]));
       if (adForm) list.appendChild(adFormCard());
-      if (!queue.ads.length && !adForm) list.appendChild(el('p', { class: 'sub', style: 'grid-column:1/-1', text: 'No banners yet. They show at the top of Home, Search or Moves in the app, for Keyat news or paying businesses.' }));
+      if (!queue.ads.length && !adForm) list.appendChild(el('p', { class: 'sub', style: 'grid-column:1/-1', text: 'No banners yet. They show on Home, Search, Speed Rent or Moves in the app, for Keyat news or paying businesses.' }));
       queue.ads.forEach(function (a) { list.appendChild(adCard(a)); });
 
       // Featured listings
