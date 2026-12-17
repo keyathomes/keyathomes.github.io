@@ -5,56 +5,209 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1E0714">
   <title>Keyat team</title>
   <link rel="icon" href="icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background: var(--cream); }
-    .top { background: var(--night); color: #fff; position: sticky; top: 0; z-index: 10; }
-    .top .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
-    .top .brand { color: #fff; font-size: 20px; }
-    .top .who { font-size: 13px; opacity: .8; display: flex; align-items: center; gap: 12px; }
-    .top button.out { background: none; border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-    .tabs { display: flex; gap: 8px; padding-bottom: 14px; flex-wrap: wrap; }
-    .tabs button { background: rgba(255,255,255,.08); color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer; }
-    .tabs button[aria-selected="true"] { background: var(--gold); color: var(--night); }
-    main { padding: 24px 0 60px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
-    .card h3 { margin: 0; font-size: 17px; }
-    /* style.css styles p.sub for the home page (big, centred, negative margin); undo that here. */
-    .sub, p.sub { color: var(--muted); font-size: 14px; margin: 0; max-width: none; text-align: left; }
-    .warn { color: #B3261E; font-size: 14px; font-weight: 600; }
-    .photos { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
-    .photos img { width: 96px; height: 72px; object-fit: cover; border-radius: 8px; cursor: zoom-in; flex: none; }
-    .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
-    .btn { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--plum); color: #fff; }
-    .btn.outline { background: #fff; color: var(--plum); box-shadow: inset 0 0 0 1.5px var(--plum); }
-    .btn.danger { background: #B3261E; }
-    .btn:disabled { opacity: .5; cursor: default; }
-    .link { background: none; border: 0; padding: 0; color: #B3261E; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; align-self: flex-start; }
-    textarea, input[type=text], input[type=email], input[type=password] { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); }
-    textarea { min-height: 64px; resize: vertical; }
-    .empty { text-align: center; color: var(--muted); padding: 60px 0; }
-    .group { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
-    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--night); margin-left: 6px; vertical-align: middle; }
-    .tag.test { background: #eee; color: var(--muted); }
-    .usersBar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-    .login { max-width: 380px; margin: 10vh auto; background: #fff; border-radius: 20px; padding: 28px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-    .login h1 { margin: 0 0 4px; font-size: 24px; }
-    .login label { font-size: 13px; font-weight: 700; }
-    .msg { font-size: 14px; color: #B3261E; min-height: 1em; margin: 0; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--night); color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 14px; display: none; z-index: 20; }
+    :root {
+      --bg: #1E0714; --bg2: #260A1A; --panel: #2E0D21; --panel2: #3A1129; --line: rgba(246,227,180,.08); --line2: rgba(246,227,180,.16); --plum: #72174E;
+      --text: #FBF6EE; --muted: #C4AAB8; --dim: #8C6B7D;
+      --gold: #E8BF5C; --gold-d: #C99A33; --gold-soft: rgba(232,191,92,.14);
+      --rose: #D46BA3; --rose-soft: rgba(212,107,163,.16);
+      --coral: #FF7A85; --coral-soft: rgba(255,122,133,.15);
+      --sand: #F6E3B4; --sand-soft: rgba(246,227,180,.14);
+      --r: 20px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.5;
+      color: var(--text); min-height: 100vh;
+      background: radial-gradient(900px 600px at 85% -10%, rgba(232,191,92,.10), transparent 60%),
+                  radial-gradient(800px 600px at -10% 110%, rgba(212,107,163,.10), transparent 60%), var(--bg);
+      background-attachment: fixed;
+    }
+    img { display: block; max-width: 100%; }
+    button { font: inherit; color: inherit; }
     [hidden] { display: none !important; }
+    ::selection { background: var(--gold); color: #2A0A1C; }
+
+    /* ---------- shell ---------- */
+    .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .side { position: sticky; top: 0; height: 100vh; padding: 22px 16px; display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--line); background: rgba(30,7,20,.6); backdrop-filter: blur(12px); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand .mark { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--plum); box-shadow: 0 6px 20px rgba(114,23,78,.5), inset 0 0 0 1px rgba(232,191,92,.35); }
+    .brand .mark img { width: 24px; height: 24px; object-fit: contain; }
+    .brand b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+    .brand small { display: block; font-size: 12px; color: var(--muted); }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 1px solid transparent; border-radius: 14px; background: none; color: var(--muted); font-weight: 600; cursor: pointer; text-align: left; transition: background .15s, color .15s; }
+    .nav button svg { width: 20px; height: 20px; flex: none; }
+    .nav button .lbl { flex: 1; }
+    .nav button .count { min-width: 24px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; text-align: center; background: var(--panel2); color: var(--text); }
+    .nav button .count:empty { display: none; }
+    .nav button:hover { background: rgba(255,255,255,.04); color: var(--text); }
+    .nav button[aria-selected="true"] { background: var(--gold-soft); border-color: rgba(232,191,92,.35); color: var(--gold); }
+    .nav button[aria-selected="true"] .count { background: var(--gold); color: #2A0A1C; }
+    .sideCard { margin-top: auto; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; }
+    .sideCard .who { font-weight: 700; word-break: break-all; }
+    .sideCard .row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 10px; }
+    .ghost { background: none; border: 1px solid var(--line2); color: var(--text); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    .mainCol { min-width: 0; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 18px 28px; background: rgba(30,7,20,.72); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+    .topbar .title { flex: 1; min-width: 0; }
+    .topbar h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.4px; }
+    .topbar p { margin: 0; font-size: 13px; color: var(--muted); }
+    .search { position: relative; width: min(300px, 32vw); }
+    .search svg { position: absolute; left: 13px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--dim); }
+    .search input { padding-left: 38px !important; border-radius: 999px !important; }
+    .live { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line2); color: var(--muted); }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+    .live.on { color: var(--gold); border-color: rgba(232,191,92,.4); background: var(--gold-soft); }
+    .live.on i { background: var(--gold); box-shadow: 0 0 0 0 rgba(232,191,92,.6); animation: pulse 2s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(232,191,92,0); } 100% { box-shadow: 0 0 0 0 rgba(232,191,92,0); } }
+    .iconBtn { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line2); background: none; color: var(--muted); cursor: pointer; }
+    .iconBtn:hover { color: var(--gold); border-color: var(--gold); }
+    .iconBtn svg { width: 18px; height: 18px; }
+    .iconBtn.spin svg { animation: spin .8s linear; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    main { padding: 24px 28px 60px; }
+
+    /* ---------- panels and cards ---------- */
+    .panel, .card { background: linear-gradient(180deg, var(--panel), rgba(46,13,33,.85)); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.03); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .card { padding: 18px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .card::before { content: ""; position: absolute; left: 18px; top: 0; width: 36px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent, var(--gold)); }
+    .card h3 { margin: 4px 0 0; font-size: 16px; font-weight: 700; }
+    .sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+    .warn { color: var(--coral); font-size: 13.5px; font-weight: 600; }
+    .photos { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .photos img { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; cursor: zoom-in; flex: none; border: 1px solid var(--line); }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .btn { border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; background: var(--gold); color: #2A0A1C; transition: filter .15s, transform .05s; }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(1px); }
+    .btn.outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line2); }
+    .btn.outline:hover { box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--gold); }
+    .btn.danger { background: var(--coral); color: #2A0509; }
+    .btn:disabled { opacity: .45; cursor: default; filter: none; }
+    .link { background: none; border: 0; padding: 0; color: var(--coral); font-size: 13.5px; font-weight: 600; text-decoration: underline; cursor: pointer; align-self: flex-start; }
+    textarea, input[type=text], input[type=email], input[type=password], input[type=search] { width: 100%; font: inherit; font-size: 14.5px; padding: 10px 13px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); color: var(--text); outline: none; }
+    textarea:focus, input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    ::placeholder { color: var(--dim); }
+    textarea { min-height: 64px; resize: vertical; }
+    input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; }
+    .empty { text-align: center; color: var(--muted); padding: 70px 0; }
+    .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+    .group { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--muted); }
+    .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); margin-left: 6px; vertical-align: middle; }
+    .tag.test { background: rgba(255,255,255,.06); color: var(--muted); }
+    .usersBar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+
+    /* ---------- overview ---------- */
+    .ov { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .ov .panel { padding: 20px; min-width: 0; }
+    .span12 { grid-column: span 12; } .span8 { grid-column: span 8; } .span7 { grid-column: span 7; } .span5 { grid-column: span 5; } .span4 { grid-column: span 4; } .span3 { grid-column: span 3; }
+    .ph { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .ph h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .ph small { color: var(--muted); font-size: 12.5px; }
+    .hero { display: flex; align-items: center; gap: 24px; background: radial-gradient(500px 220px at 0% 0%, rgba(232,191,92,.16), transparent 70%), linear-gradient(180deg, var(--panel2), var(--panel)) !important; }
+    .hero .txt { flex: 1; min-width: 0; }
+    .hero .hi { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .hero .big { margin: 2px 0 4px; font-size: 44px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; }
+    .hero .big span { font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .chip i { width: 8px; height: 8px; border-radius: 50%; }
+    .chip:hover { border-color: var(--gold); }
+    .ring { position: relative; width: 132px; height: 132px; flex: none; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .ring .c b { font-size: 26px; font-weight: 800; }
+    .ring .c small { font-size: 11.5px; color: var(--muted); }
+    .stat { display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: border-color .15s, transform .15s; }
+    .stat:hover { border-color: var(--line2); transform: translateY(-2px); }
+    .stat .ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; }
+    .stat .ico svg { width: 19px; height: 19px; }
+    .stat b { font-size: 30px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .stat .l { font-size: 13.5px; font-weight: 600; }
+    .stat .n { font-size: 12px; color: var(--muted); }
+    .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); }
+    .seg button { border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--gold); color: #2A0A1C; }
+    .chart { display: flex; flex-direction: column; }
+    .bars { display: flex; align-items: flex-end; gap: 12px; flex: 1; min-height: 190px; padding-top: 26px; }
+    .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; position: relative; }
+    .bar .col { width: 100%; max-width: 34px; border-radius: 10px 10px 6px 6px; background: linear-gradient(180deg, var(--rose), rgba(212,107,163,.35)); min-height: 6px; transition: height .5s ease; }
+    .bar.today .col { background: linear-gradient(180deg, var(--gold), rgba(232,191,92,.35)); box-shadow: 0 0 22px rgba(232,191,92,.35); }
+    .bar .d { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .bar .v { position: absolute; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line2); white-space: nowrap; }
+    .kpis { display: flex; gap: 10px; margin-top: 16px; }
+    .kpi { flex: 1; padding: 12px 14px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); }
+    .kpi small { display: block; font-size: 11.5px; color: var(--muted); }
+    .kpi b { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .roles { display: flex; flex-direction: column; gap: 14px; }
+    .role .top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    .role .top span { color: var(--muted); font-weight: 500; }
+    .track { height: 8px; border-radius: 999px; background: var(--bg2); overflow: hidden; }
+    .track i { display: block; height: 100%; border-radius: 999px; }
+    .feed { display: flex; flex-direction: column; gap: 6px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); cursor: pointer; text-align: left; width: 100%; color: var(--text); }
+    .item:hover { border-color: var(--line2); }
+    .item .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .item .t { flex: 1; min-width: 0; }
+    .item .t b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item .t small { color: var(--muted); font-size: 12px; }
+    .item .age { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .item .age.old { color: var(--sand); }
+    .person { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 800; flex: none; color: #2A0A1C; }
+    .allClear { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; padding: 18px 4px; }
+
+    /* ---------- sign in ---------- */
+    .login { max-width: 400px; margin: 10vh auto; padding: 30px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .login .brand { padding: 0; margin-bottom: 8px; }
+    .login h1 { margin: 0; font-size: 24px; letter-spacing: -.4px; }
+    .login label { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .login .btn { padding: 12px 16px; font-size: 15px; }
+    .msg { font-size: 13.5px; color: var(--coral); min-height: 1em; margin: 0; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--panel2); color: var(--text); border: 1px solid rgba(232,191,92,.4); padding: 12px 20px; border-radius: 14px; font-size: 14px; display: none; z-index: 30; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+
+    /* ---------- smaller screens ---------- */
+    @media (max-width: 1100px) {
+      .span8, .span7, .span5, .span4 { grid-column: span 12; }
+      .span3 { grid-column: span 6; }
+      .span4 { grid-column: span 12; }
+    }
+    @media (max-width: 760px) {
+      .shell { grid-template-columns: 1fr; }
+      .side { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; z-index: 20; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--line); background: rgba(30,7,20,.92); }
+      .side .brand, .side .sideCard { display: none; }
+      .nav { flex-direction: row; gap: 2px; }
+      .nav button { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 11px; text-align: center; position: relative; }
+      .nav button .count { position: absolute; top: 2px; right: 50%; transform: translateX(22px); min-width: 18px; padding: 0 5px; font-size: 10.5px; }
+      .topbar { padding: 14px 16px; flex-wrap: wrap; }
+      .topbar h1 { font-size: 19px; }
+      .topbar p { display: none; }
+      .search { order: 5; width: 100%; }
+      main { padding: 16px 16px 100px; }
+      .span3 { grid-column: span 6; }
+      .hero { flex-direction: column-reverse; align-items: flex-start; }
+      .hero .big { font-size: 36px; }
+      .grid { grid-template-columns: 1fr; }
+      #mOut { display: grid !important; }
+    }
   </style>
 </head>
 <body>
   <!-- Sign in -->
-  <section id="login" class="login" hidden>
-    <h1>Keyat team</h1>
-    <p class="sub">Sign in with your Keyat account. Only team members can see this page.</p>
+  <section id="login" class="login panel" hidden>
+    <div class="brand"><span class="mark"><img src="icon.png" alt=""></span><span><b>Keyat team</b><small>Admin dashboard</small></span></div>
+    <h1>Sign in</h1>
+    <p class="sub">Use your Keyat account. Only team members can see this page.</p>
     <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
       <label for="email">Email</label>
       <input id="email" type="email" autocomplete="username" required>
@@ -62,7 +215,7 @@
       <input id="password" type="password" autocomplete="current-password" required>
       <p id="loginMsg" class="msg" role="alert"></p>
       <button class="btn" type="submit" id="loginBtn">Sign in</button>
-      <button class="link" type="button" id="forgot" style="color:var(--plum);align-self:center">Forgot password or never set one? Email me a link</button>
+      <button class="link" type="button" id="forgot" style="color:var(--gold);align-self:center;text-decoration:none">Forgot password or never set one? Email me a link</button>
     </form>
     <form id="newPwForm" style="display:flex;flex-direction:column;gap:12px" hidden>
       <p class="sub">Choose a new password for <strong id="newPwWho"></strong>.</p>
@@ -76,25 +229,39 @@
   </section>
 
   <!-- Dashboard -->
-  <div id="app" hidden>
-    <header class="top">
-      <div class="wrap">
-        <div class="bar">
-          <span class="brand">Keyat team</span>
-          <span class="who"><span id="who"></span><button class="out" id="logout">Sign out</button></span>
-        </div>
-        <div class="tabs" role="tablist">
-          <button role="tab" data-tab="listings" aria-selected="true">Listings</button>
-          <button role="tab" data-tab="checks" aria-selected="false">Checks</button>
-          <button role="tab" data-tab="reports" aria-selected="false">Reports</button>
-          <button role="tab" data-tab="users" aria-selected="false">New users</button>
-        </div>
+  <div id="app" class="shell" hidden>
+    <aside class="side">
+      <div class="brand"><span class="mark"><img src="icon.png" alt=""></span><span><b>Keyat team</b><small>Admin dashboard</small></span></div>
+      <nav class="nav" role="tablist" aria-label="Sections">
+        <button role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span class="lbl">Overview</span><span class="count"></span></button>
+        <button role="tab" data-tab="listings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span class="lbl">Listings</span><span class="count"></span></button>
+        <button role="tab" data-tab="checks" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span class="lbl">Checks</span><span class="count"></span></button>
+        <button role="tab" data-tab="reports" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span class="lbl">Reports</span><span class="count"></span></button>
+        <button role="tab" data-tab="users" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg><span class="lbl">New users</span><span class="count"></span></button>
+      </nav>
+      <div class="sideCard">
+        <small style="color:var(--muted)">Signed in as</small>
+        <div class="who" id="who"></div>
+        <div class="row"><span id="sideLive" style="color:var(--muted)">Connecting…</span><button class="ghost" id="logout">Sign out</button></div>
       </div>
-    </header>
-    <main class="wrap">
-      <div id="list" class="grid" aria-live="polite"></div>
-      <p id="empty" class="empty" hidden>Nothing waiting here.</p>
-    </main>
+    </aside>
+
+    <div class="mainCol">
+      <header class="topbar">
+        <div class="title"><h1 id="title">Overview</h1><p id="subtitle"></p></div>
+        <label class="search" id="searchBox" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search name, area, reason…" aria-label="Search this page">
+        </label>
+        <span class="live" id="live"><i></i><span>Live</span></span>
+        <button class="iconBtn" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="iconBtn" id="mOut" title="Sign out" aria-label="Sign out" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+      </header>
+      <main>
+        <div id="list" class="ov" aria-live="polite"></div>
+        <p id="empty" class="empty" hidden><b>All clear</b>Nothing waiting here.</p>
+      </main>
+    </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
 
@@ -108,9 +275,17 @@
     var KIND = { id: 'Omang or passport + selfie', income: 'Proof of income', ref: 'Reference', reg: 'Registration / proof of address', biz: 'Business or bank details' };
     var MOVER_KIND = { id: 'Mover: Omang or passport', reg: 'Mover: driver’s licence', biz: 'Mover: vehicle registration (blue book)' };
     var TYPE = { room: 'One room', backyard: 'Backyard room', bachelor: 'Bachelor', studio: 'Studio', house: 'House' };
+    var TABS = {
+      overview: ['Overview', 'Everything waiting for the Keyat team'],
+      listings: ['Listings', 'New listings to approve before tenants see them'],
+      checks: ['Checks', 'Documents users sent: IDs, income, references, mover papers'],
+      reports: ['Reports', 'Reports and complaints from users'],
+      users: ['New users', 'Sign-ups in the last 7 days'],
+    };
+    var COLOR = { listings: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', users: 'var(--sand)' };
 
     var $ = function (id) { return document.getElementById(id); };
-    var tab = 'listings';
+    var tab = 'overview';
     var queue = { listings: [], checks: [], reports: [], users: [] };
     var showTest = false;
     var channel = null;
@@ -133,11 +308,27 @@
       var d = new Date(iso);
       return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
+    function ago(iso) {
+      var m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+      return m < 60 ? Math.round(m) + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd';
+    }
     function toast(text) {
       var t = $('toast'); t.textContent = text; t.style.display = 'block';
       clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = 'none'; }, 4000);
     }
     function errText(e) { return (e && e.message) || 'Try again.'; }
+    // Fixed icons written by us (no user text), so innerHTML is safe here.
+    var ICON = {
+      listings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>',
+      checks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>',
+      reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg>',
+    };
+    function icon(name, color, soft) {
+      var s = el('span', { class: 'ico', style: 'color:' + color + ';background:' + soft });
+      s.innerHTML = ICON[name];
+      return s;
+    }
 
     /** Runs an action, then reloads. */
     function act(fn, done) {
@@ -199,7 +390,7 @@
       var doc = l.permissionPath
         ? btn(l.ownerRole === 'agent' ? 'Open permission letter' : 'Open proof of ownership', function () { openDoc(l.permissionPath); }, 'outline')
         : el('span', { class: 'warn', text: 'No ownership document' });
-      return el('article', { class: 'card' }, [
+      return el('article', { class: 'card', style: '--accent:' + COLOR.listings }, [
         el('h3', { text: (TYPE[l.type] || l.type) + ', ' + l.area }),
         el('p', { class: 'sub', text: l.ownerName + ' (' + l.ownerRole + ') · sent ' + when(l.createdAt) }),
         el('p', { class: 'sub', text: 'Rent ' + money(l.rent) + ' + extras ' + money(l.extras) + ' · deposit ' + money(l.deposit) + ' · plot ' + (l.plot || 'not given') }),
@@ -213,7 +404,7 @@
 
     function checkCard(c) {
       var d = c.details || {};
-      var card = el('article', { class: 'card' });
+      var card = el('article', { class: 'card', style: '--accent:' + COLOR.checks });
       var title = (c.role === 'mover' && MOVER_KIND[c.kind]) || KIND[c.kind] || c.kind;
       card.appendChild(el('h3', { text: title }));
       card.appendChild(el('p', { class: 'sub', text: c.name + ' (' + c.role + ') · sent ' + when(c.createdAt) }));
@@ -259,10 +450,10 @@
     function reportCard(r) {
       var kind = r.kind === 'listing' ? 'Listing' : r.kind === 'person' ? 'Person' : r.kind === 'move' ? 'Move' : 'General';
       var note = el('input', { type: 'text', placeholder: 'What you did (for your records)', 'aria-label': 'What you did' });
-      return el('article', { class: 'card' }, [
+      return el('article', { class: 'card', style: '--accent:' + COLOR.reports }, [
         el('h3', { text: r.reason }),
         el('p', { class: 'sub', text: kind + (r.subject ? ': ' + r.subject : '') + ' · from ' + r.reporter + ' · ' + when(r.createdAt) }),
-        r.details ? el('p', { text: r.details, style: 'margin:0;white-space:pre-wrap' }) : null,
+        r.details ? el('p', { text: r.details, style: 'margin:0;white-space:pre-wrap;font-size:14px' }) : null,
         note,
         el('div', { class: 'btns' }, [btn('Close report', function () {
           act(function () { return sb.from('reports').update({ status: 'closed', keyat_note: note.value.trim() || null }).eq('id', r.id); }, 'Report closed.');
@@ -272,23 +463,23 @@
 
     // ---------- new users ----------
     var ROLE = { tenant: 'Tenant', landlord: 'Landlord', agent: 'Agent', mover: 'Mover' };
+    var ROLE_COLOR = { tenant: 'var(--gold)', landlord: 'var(--rose)', agent: 'var(--sand)', mover: 'var(--coral)' };
     var VIA = { google: 'Google', email: 'Email', phone: 'Phone (SMS)' };
     var DAY = 24 * 3600 * 1000;
+    function isNew(x) { return Date.now() - new Date(x.joined).getTime() < DAY; }
     /** Real sign-ups in the last 24 hours: the number on the tab. */
-    function newToday() {
-      return queue.users.filter(function (x) { return !x.is_test && Date.now() - new Date(x.joined).getTime() < DAY; }).length;
-    }
+    function newToday() { return queue.users.filter(function (x) { return !x.is_test && isNew(x); }).length; }
     function userCard(x) {
       var head = el('h3', { text: x.name }, [el('span', { class: 'tag' + (x.is_test ? ' test' : ''), text: x.is_test ? 'Test account' : (ROLE[x.role] || x.role || 'No role') })]);
-      var contact = [x.email, x.phone].filter(Boolean).join(' \u00b7 ');
+      var contact = [x.email, x.phone].filter(Boolean).join(' · ');
       var checks = x.checks_ok || x.checks_waiting
         ? x.checks_ok + ' check' + (x.checks_ok === 1 ? '' : 's') + ' approved' + (x.checks_waiting ? ', ' + x.checks_waiting + ' waiting for you' : '')
         : 'No documents sent yet';
-      return el('article', { class: 'card' }, [
+      return el('article', { class: 'card', style: '--accent:' + (ROLE_COLOR[x.role] || 'var(--dim)') }, [
         head,
-        el('p', { class: 'sub', text: 'Joined ' + when(x.joined) + ' \u00b7 signed up with ' + (VIA[x.via] || x.via || '?') }),
+        el('p', { class: 'sub', text: 'Joined ' + when(x.joined) + ' · signed up with ' + (VIA[x.via] || x.via || '?') }),
         contact ? el('p', { class: 'sub', text: contact }) : null,
-        el('p', { class: 'sub', text: checks, style: x.checks_waiting ? 'color:var(--plum);font-weight:700' : '' }),
+        el('p', { class: 'sub', text: checks, style: x.checks_waiting ? 'color:var(--gold);font-weight:700' : '' }),
       ]);
     }
     function renderUsers(list) {
@@ -297,8 +488,8 @@
       box.addEventListener('change', function () { showTest = box.checked; render(); });
       list.appendChild(el('label', { class: 'usersBar', for: 'showTest' }, [box, el('span', { text: 'Show test accounts' })]));
       var items = queue.users.filter(function (x) { return showTest || !x.is_test; });
-      var today = items.filter(function (x) { return Date.now() - new Date(x.joined).getTime() < DAY; });
-      var week = items.filter(function (x) { return Date.now() - new Date(x.joined).getTime() >= DAY; });
+      var today = items.filter(isNew);
+      var week = items.filter(function (x) { return !isNew(x); });
       list.appendChild(el('p', { class: 'group', text: 'LAST 24 HOURS (' + today.length + ')' }));
       if (!today.length) list.appendChild(el('p', { class: 'sub', text: 'Nobody new today.', style: 'grid-column:1/-1' }));
       today.forEach(function (x) { list.appendChild(userCard(x)); });
@@ -307,29 +498,167 @@
       $('empty').hidden = true;
     }
 
+    // ---------- overview ----------
+    function go(t) { tab = t; $('q').value = ''; render(); window.scrollTo(0, 0); }
+    function panel(cls, kids) { return el('section', { class: 'panel ' + cls }, kids); }
+    function head(title, right) { return el('div', { class: 'ph' }, [el('h2', { text: title }), right || null]); }
+
+    function renderOverview(list) {
+      var users = queue.users.filter(function (x) { return showTest || !x.is_test; });
+      var waiting = queue.listings.length + queue.checks.length + queue.reports.length;
+      var h = new Date().getHours();
+
+      // Hero: how much is waiting, plus how many of this week's new users have an approved check.
+      var verified = users.filter(function (x) { return x.checks_ok > 0; }).length;
+      var pct = users.length ? Math.round(verified / users.length * 100) : 0;
+      var C = 2 * Math.PI * 52;
+      var ring = el('div', { class: 'ring', title: verified + ' of ' + users.length + ' new users have an approved check' });
+      ring.innerHTML = '<svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8BF5C"/><stop offset="1" stop-color="#D46BA3"/></linearGradient></defs>' +
+        '<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="11"/>' +
+        '<circle cx="60" cy="60" r="52" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>';
+      ring.appendChild(el('div', { class: 'c' }, [el('b', { text: pct + '%' }), el('small', { text: 'new users\nverified' , style: 'white-space:pre-line' })]));
+      var chips = el('div', { class: 'chips' }, ['listings', 'checks', 'reports'].map(function (t) {
+        return el('button', { class: 'chip', type: 'button', onclick: function () { go(t); } }, [el('i', { style: 'background:' + COLOR[t] }), el('span', { text: TABS[t][0] + ' ' + queue[t].length })]);
+      }));
+      var big = el('p', { class: 'big', text: String(waiting) }, [el('span', { text: waiting === 1 ? 'thing waiting' : 'things waiting' })]);
+      list.appendChild(panel('span8 hero', [
+        el('div', { class: 'txt' }, [
+          el('p', { class: 'hi', text: (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) }),
+          big,
+          el('p', { class: 'sub', text: waiting ? 'Oldest first is the fairest order. Tap a section to start.' : 'Everything is approved and every report is closed.' }),
+          chips,
+        ]),
+        ring,
+      ]));
+
+      // Waiting longest
+      var all = []
+        .concat(queue.listings.map(function (x) { return { t: 'listings', title: (TYPE[x.type] || x.type) + ', ' + x.area, by: x.ownerName, at: x.createdAt }; }))
+        .concat(queue.checks.map(function (x) { return { t: 'checks', title: ((x.role === 'mover' && MOVER_KIND[x.kind]) || KIND[x.kind] || x.kind), by: x.name, at: x.createdAt }; }))
+        .concat(queue.reports.map(function (x) { return { t: 'reports', title: x.reason, by: 'from ' + x.reporter, at: x.createdAt }; }))
+        .sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+      var feed = el('div', { class: 'feed' });
+      all.slice(0, 5).forEach(function (x) {
+        var old = Date.now() - new Date(x.at).getTime() > DAY;
+        feed.appendChild(el('button', { class: 'item', type: 'button', onclick: function () { go(x.t); } }, [
+          el('i', { class: 'dot', style: 'background:' + COLOR[x.t] }),
+          el('span', { class: 't' }, [el('b', { text: x.title }), el('small', { text: TABS[x.t][0] + ' · ' + x.by })]),
+          el('span', { class: 'age' + (old ? ' old' : ''), text: ago(x.at) }),
+        ]));
+      });
+      if (!all.length) feed.appendChild(el('div', { class: 'allClear', text: '✓ Nothing waiting. Nice work.' }));
+      list.appendChild(panel('span4', [head('Waiting longest', el('small', { text: all.length > 5 ? '+' + (all.length - 5) + ' more' : '' })), feed]));
+
+      // Stat tiles
+      [['listings', 'Listings to approve', 'var(--gold-soft)'], ['checks', 'Documents to check', 'var(--rose-soft)'], ['reports', 'Open reports', 'var(--coral-soft)'], ['users', 'New users today', 'var(--sand-soft)']].forEach(function (s) {
+        var t = s[0], n = t === 'users' ? users.filter(isNew).length : queue[t].length;
+        var note = t === 'users' ? users.length + ' this week' : queue[t].length ? 'Oldest ' + ago(queue[t][0].createdAt) + ' ago' : 'All clear';
+        var tile = el('section', { class: 'panel span3 stat', role: 'button', tabindex: '0', onclick: function () { go(t); }, onkeydown: function (e) { if (e.key === 'Enter') go(t); } },
+          [icon(t, COLOR[t], s[2]), el('b', { text: String(n) }), el('div', {}, [el('div', { class: 'l', text: s[1] }), el('div', { class: 'n', text: note })])]);
+        list.appendChild(tile);
+      });
+
+      // Sign-ups chart, last 7 days
+      var days = [];
+      for (var i = 6; i >= 0; i--) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ d: d, n: 0 }); }
+      users.forEach(function (x) {
+        var j = new Date(x.joined); j.setHours(0, 0, 0, 0);
+        days.forEach(function (b) { if (b.d.getTime() === j.getTime()) b.n++; });
+      });
+      var max = Math.max.apply(null, days.map(function (b) { return b.n; }).concat([1]));
+      var peak = days.reduce(function (a, b) { return b.n >= a.n ? b : a; }, days[0]);
+      var bars = el('div', { class: 'bars' });
+      days.forEach(function (b, k) {
+        var pctH = b.n / max * 100;
+        var bar = el('div', { class: 'bar' + (k === 6 ? ' today' : ''), title: b.n + ' sign-up' + (b.n === 1 ? '' : 's') + ' on ' + b.d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }) }, [
+          el('div', { class: 'col', style: 'height:calc(' + pctH + '% - 30px)' }),
+          el('span', { class: 'd', text: k === 6 ? 'Today' : b.d.toLocaleDateString('en-GB', { weekday: 'short' }) }),
+        ]);
+        if (b === peak && b.n > 0) bar.appendChild(el('span', { class: 'v', text: 'Peak ' + b.n, style: 'bottom:calc(' + pctH + '% - 2px)' }));
+        bars.appendChild(bar);
+      });
+      var seg = el('div', { class: 'seg' }, [
+        el('button', { type: 'button', 'aria-pressed': String(!showTest), text: 'Real', onclick: function () { showTest = false; render(); } }),
+        el('button', { type: 'button', 'aria-pressed': String(showTest), text: 'With tests', onclick: function () { showTest = true; render(); } }),
+      ]);
+      var waitingDocs = users.reduce(function (a, x) { return a + (x.checks_waiting || 0); }, 0);
+      list.appendChild(panel('span7 chart', [head('Sign-ups this week', seg), bars, el('div', { class: 'kpis' }, [
+        el('div', { class: 'kpi' }, [el('small', { text: 'This week' }), el('b', { text: String(users.length) })]),
+        el('div', { class: 'kpi' }, [el('small', { text: 'Last 24 hours' }), el('b', { text: String(users.filter(isNew).length) })]),
+        el('div', { class: 'kpi' }, [el('small', { text: 'Their documents waiting' }), el('b', { text: String(waitingDocs), style: 'color:var(--rose)' })]),
+      ])]));
+
+      // Roles and latest sign-ups
+      var roles = el('div', { class: 'roles' });
+      ['tenant', 'landlord', 'agent', 'mover'].forEach(function (r) {
+        var n = users.filter(function (x) { return x.role === r; }).length;
+        roles.appendChild(el('div', { class: 'role' }, [
+          el('div', { class: 'top' }, [el('b', { text: ROLE[r] + 's' }), el('span', { text: n + (users.length ? ' · ' + Math.round(n / users.length * 100) + '%' : '') })]),
+          el('div', { class: 'track' }, [el('i', { style: 'width:' + (users.length ? n / users.length * 100 : 0) + '%;background:' + ROLE_COLOR[r] })]),
+        ]));
+      });
+      var latest = el('div', { class: 'feed', style: 'margin-top:18px' });
+      users.slice().sort(function (a, b) { return new Date(b.joined) - new Date(a.joined); }).slice(0, 3).forEach(function (x) {
+        var initials = String(x.name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+        latest.appendChild(el('button', { class: 'item', type: 'button', onclick: function () { go('users'); } }, [
+          el('span', { class: 'person', text: initials, style: 'background:' + (ROLE_COLOR[x.role] || 'var(--dim)') }),
+          el('span', { class: 't' }, [el('b', { text: x.name }), el('small', { text: (ROLE[x.role] || 'No role') + ' · ' + (VIA[x.via] || x.via || '?') })]),
+          el('span', { class: 'age', text: ago(x.joined) }),
+        ]));
+      });
+      if (!users.length) latest.appendChild(el('div', { class: 'allClear', text: 'No sign-ups this week yet.' }));
+      list.appendChild(panel('span5', [head('Who joined', el('small', { text: 'last 7 days' })), roles, latest]));
+      $('empty').hidden = true;
+    }
+
+    // ---------- render ----------
+    function applySearch() {
+      var q = $('q').value.trim().toLowerCase();
+      document.querySelectorAll('#list > .card').forEach(function (c) { c.hidden = !!q && c.textContent.toLowerCase().indexOf(q) < 0; });
+    }
     function render() {
-      document.querySelectorAll('.tabs button').forEach(function (b) {
-        var t = b.dataset.tab, n = t === 'users' ? newToday() : queue[t].length;
-        b.textContent = (t === 'listings' ? 'Listings' : t === 'checks' ? 'Checks' : t === 'reports' ? 'Reports' : 'New users') + (n ? ' (' + n + ')' : '');
+      document.querySelectorAll('.nav button').forEach(function (b) {
+        var t = b.dataset.tab;
+        var n = t === 'overview' ? queue.listings.length + queue.checks.length + queue.reports.length : t === 'users' ? newToday() : queue[t].length;
+        b.querySelector('.count').textContent = n ? String(n) : '';
         b.setAttribute('aria-selected', String(t === tab));
       });
+      $('title').textContent = TABS[tab][0];
+      $('subtitle').textContent = TABS[tab][1];
+      $('searchBox').hidden = tab === 'overview';
+      var waiting = queue.listings.length + queue.checks.length + queue.reports.length;
+      document.title = (waiting ? '(' + waiting + ') ' : '') + 'Keyat team';
       // Keep anything being typed: only redraw when the user isn't in a text box.
       var a = document.activeElement;
       if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')) && $('list').contains(a)) { render.pending = true; return; }
       render.pending = false;
       var list = $('list'); list.textContent = '';
-      if (tab === 'users') return renderUsers(list);
+      list.className = tab === 'overview' ? 'ov' : 'grid';
+      if (tab === 'overview') return renderOverview(list);
+      if (tab === 'users') { renderUsers(list); return applySearch(); }
       var items = queue[tab];
       var make = tab === 'listings' ? listingCard : tab === 'checks' ? checkCard : reportCard;
       items.forEach(function (x) { list.appendChild(make(x)); });
       $('empty').hidden = items.length > 0;
+      applySearch();
     }
     document.addEventListener('focusout', function () { setTimeout(function () { if (render.pending) render(); }, 200); });
+    $('q').addEventListener('input', applySearch);
 
-    document.querySelectorAll('.tabs button').forEach(function (b) {
-      b.addEventListener('click', function () { tab = b.dataset.tab; render.pending = false; document.activeElement.blur(); render(); });
+    document.querySelectorAll('.nav button').forEach(function (b) {
+      b.addEventListener('click', function () { render.pending = false; document.activeElement.blur(); go(b.dataset.tab); });
+    });
+    $('refresh').addEventListener('click', function () {
+      var r = $('refresh'); r.classList.remove('spin'); void r.offsetWidth; r.classList.add('spin');
+      load();
     });
 
+    function setLive(on) {
+      $('live').classList.toggle('on', on);
+      $('live').lastChild.textContent = on ? 'Live' : 'Offline';
+      $('sideLive').textContent = on ? '● Live updates on' : 'Updates paused';
+      $('sideLive').style.color = on ? 'var(--gold)' : 'var(--muted)';
+    }
     function watch() {
       if (channel) return;
       var t;
@@ -339,12 +668,13 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'verifications' }, again)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, again)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, again)
-        .subscribe();
+        .subscribe(function (status) { setLive(status === 'SUBSCRIBED'); });
     }
 
     // ---------- sign in ----------
     function showLogin(msg) {
       if (channel) { sb.removeChannel(channel); channel = null; }
+      setLive(false);
       $('app').hidden = true; $('login').hidden = false;
       $('loginMsg').textContent = msg || '';
     }
@@ -372,7 +702,9 @@
         .catch(function (e) { $('loginMsg').textContent = /invalid/i.test(errText(e)) ? 'Wrong email or password.' : errText(e); })
         .finally(function () { $('loginBtn').disabled = false; });
     });
-    $('logout').addEventListener('click', function () { sb.auth.signOut().then(function () { showLogin(); }); });
+    function signOut() { sb.auth.signOut().then(function () { showLogin(); }); }
+    $('logout').addEventListener('click', signOut);
+    $('mOut').addEventListener('click', signOut);
 
     // ---------- forgot password: email a link back to this page, then set a new password ----------
     $('forgot').addEventListener('click', function () {
@@ -382,7 +714,7 @@
       sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
         .then(function (r) {
           if (r.error) throw r.error;
-          $('loginMsg').style.color = 'var(--plum)';
+          $('loginMsg').style.color = 'var(--gold)';
           $('loginMsg').textContent = 'If that email has a Keyat account, a link is on its way. Open it on this computer.';
         })
         .catch(function (e) { $('loginMsg').style.color = ''; $('loginMsg').textContent = errText(e); })
