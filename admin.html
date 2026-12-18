@@ -473,7 +473,7 @@
     function load() {
       return Promise.all([
         sb.from('listings').select('id, owner_name, owner_role, type, area, rent, extras, deposit, photos, created_at, listing_private(plot, permission_path)').eq('status', 'review').order('created_at'),
-        sb.from('verifications').select('user_id, kind, files, details, created_at').eq('status', 'review').order('created_at'),
+        sb.from('verifications').select('user_id, kind, files, details, created_at, trial_until').or('status.eq.review,trial_until.not.is.null').order('created_at'),
         sb.rpc('admin_open_reports'),
         sb.rpc('admin_new_users', { p_days: 7 }),
         sb.from('listings').select('id, owner_id, owner_name, owner_role, type, area, rent, extras, photos, status, keyat_note, hidden_by_suspension, views, reqs, featured_until, created_at, updated_at').in('status', ['live', 'hidden']).order('created_at', { ascending: false }).limit(500),
@@ -503,7 +503,7 @@
             }),
             checks: v.map(function (x) {
               var who = map[x.user_id] || { name: 'Unknown', role: '' };
-              return { userId: x.user_id, name: who.name, role: who.role, kind: x.kind, files: x.files || [], details: x.details || {}, createdAt: x.created_at };
+              return { userId: x.user_id, name: who.name, role: who.role, kind: x.kind, files: x.files || [], details: x.details || {}, createdAt: x.created_at, trialUntil: x.trial_until || null };
             }),
             reports: (res[2].data || []).map(function (x) { x.createdAt = x.created_at; return x; }),
             users: res[3].data || [],
@@ -572,8 +572,13 @@
       var d = c.details || {};
       var card = el('article', { class: 'card', style: '--accent:' + COLOR.checks });
       var title = (c.role === 'mover' && MOVER_KIND[c.kind]) || KIND[c.kind] || c.kind;
-      card.appendChild(el('h3', { text: title }));
+      card.appendChild(el('h3', { text: title }, [c.trialUntil ? tag('On trial') : null]));
       card.appendChild(el('p', { class: 'sub', text: c.name + ' (' + c.role + ') · sent ' + when(c.createdAt) }));
+      if (c.trialUntil) {
+        card.appendChild(el('p', { class: 'sub', style: 'color:var(--gold);font-weight:700', text: 'Using Keyat on a 7-day trial until ' +
+          new Date(c.trialUntil).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) +
+          '. Approve to keep them on, or reject to stop them now.' }));
+      }
       if (c.kind === 'ref') {
         card.appendChild(el('p', { class: 'sub', text: (d.name || '?') + ' · ' + (d.phone || '?') + ' · ' + (d.relation === 'employer' ? 'employer' : 'past landlord') + '. Call them to check.' }));
       }
