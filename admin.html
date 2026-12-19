@@ -345,13 +345,13 @@
       stuck: ['No reply yet', 'Tenants waiting more than a day for a landlord, agent or mover'],
       ads: ['Ads', 'Banner ads, featured listings and sponsored movers'],
       reminders: ['Reminders', 'Automatic push reminders when something is stuck'],
-      users: ['Users', 'Sign-ups in the last 7 days, and suspended accounts'],
+      users: ['Users', 'Sign-ups in the last 7 days, testers, and suspended accounts'],
     };
     var COLOR = { listings: 'var(--gold)', live: 'var(--gold)', checks: 'var(--rose)', reports: 'var(--coral)', feedback: 'var(--gold)', stuck: 'var(--sand)', users: 'var(--sand)', ads: 'var(--rose)', reminders: 'var(--gold)' };
 
     var $ = function (id) { return document.getElementById(id); };
     var tab = 'overview';
-    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [], remRules: [], remLog: [], remDue: [], birthdays: [], emailStatus: null, feedback: [] };
+    var queue = { listings: [], live: [], checks: [], reports: [], stuck: [], users: [], suspended: [], ads: [], adStats: {}, movers: [], remRules: [], remLog: [], remDue: [], birthdays: [], emailStatus: null, feedback: [], testers: [] };
     var showTest = false;
     var channel = null;
 
@@ -494,6 +494,7 @@
         sb.rpc('admin_birthdays', { p_days: 30 }),
         sb.rpc('admin_email_status'),
         sb.rpc('admin_feedback'),
+        sb.rpc('admin_people', { p_query: null }),
       ]).then(function (res) {
         res.forEach(function (r) { if (r.error) throw r.error; });
         var l = res[0].data || [], v = res[1].data || [];
@@ -526,6 +527,7 @@
             birthdays: res[13].data || [],
             emailStatus: (res[14].data || [])[0] || null,
             feedback: res[15].data || [],
+            testers: res[16].data || [],
           };
           render();
         });
@@ -679,10 +681,50 @@
     function isNew(x) { return Date.now() - new Date(x.joined).getTime() < DAY; }
     /** Real sign-ups in the last 24 hours: the number on the tab. */
     function newToday() { return queue.users.filter(function (x) { return !x.is_test && isNew(x); }).length; }
+    function isTester(id) { return queue.testers.some(function (t) { return t.id === id; }); }
+    function testerItem(id, name, on) {
+      return { label: on ? 'Make tester' : 'Remove tester', cls: 'outline', run: function () {
+        if (!confirm(on
+          ? 'Make ' + name + ' a tester? They’ll see the demo listings and the test mover, which reply automatically.'
+          : 'Remove ' + name + ' as a tester? Demo listings and the test mover disappear for them.')) return;
+        act(function () { return sb.rpc('admin_set_tester', { p_user: id, p_on: on }); }, on ? name + ' is a tester now.' : name + ' is no longer a tester.');
+      } };
+    }
+    function testerCard(x) {
+      var card = el('article', { class: 'card', style: '--accent:' + (ROLE_COLOR[x.role] || 'var(--dim)') }, [
+        el('h3', { text: x.name }, [tag(ROLE[x.role] || x.role || 'No role'), x.tester ? tag('Tester', 'test') : null]),
+        el('p', { class: 'sub', text: [x.email, x.phone].filter(Boolean).join(' · ') || 'No contact details' }),
+        el('p', { class: 'sub', text: 'Joined ' + when(x.joined) }),
+      ]);
+      return actions(card, [testerItem(x.id, x.name, !x.tester)]);
+    }
+    function testerSearch(list) {
+      var box = el('input', { type: 'search', placeholder: 'Find someone to make a tester: name, email or phone', 'aria-label': 'Find someone to make a tester' });
+      var out = el('div', { style: 'grid-column:1/-1;display:grid;grid-template-columns:inherit;gap:inherit' });
+      var timer = null, seq = 0;
+      box.addEventListener('input', function () {
+        clearTimeout(timer);
+        var q = box.value.trim();
+        timer = setTimeout(function () {
+          var mine = ++seq;
+          out.textContent = '';
+          if (q.length < 2) return;
+          sb.rpc('admin_people', { p_query: q }).then(function (r) {
+            if (mine !== seq) return;
+            if (r.error) throw r.error;
+            var rows = r.data || [];
+            if (!rows.length) out.appendChild(el('p', { class: 'sub', text: 'Nobody found.' }));
+            rows.forEach(function (x) { out.appendChild(testerCard(x)); });
+          }).catch(function (e) { toast('Search didn’t work: ' + errText(e)); });
+        }, 300);
+      });
+      list.appendChild(el('div', { style: 'grid-column:1/-1' }, [box]));
+      list.appendChild(out);
+    }
     function isSuspended(id) { return queue.suspended.some(function (s) { return s.id === id; }); }
     function userCard(x) {
       var suspended = isSuspended(x.id);
-      var head = el('h3', { text: x.name }, [tag(x.is_test ? 'Test account' : (ROLE[x.role] || x.role || 'No role'), x.is_test ? 'test' : ''), suspended ? tag('Suspended', 'bad') : null]);
+      var head = el('h3', { text: x.name }, [tag(x.is_test ? 'Test account' : (ROLE[x.role] || x.role || 'No role'), x.is_test ? 'test' : ''), isTester(x.id) ? tag('Tester', 'test') : null, suspended ? tag('Suspended', 'bad') : null]);
       var contact = [x.email, x.phone].filter(Boolean).join(' · ');
       var checks = x.checks_ok || x.checks_waiting
         ? x.checks_ok + ' check' + (x.checks_ok === 1 ? '' : 's') + ' approved' + (x.checks_waiting ? ', ' + x.checks_waiting + ' waiting for you' : '')
@@ -693,7 +735,8 @@
         contact ? el('p', { class: 'sub', text: contact }) : null,
         el('p', { class: 'sub', text: checks, style: x.checks_waiting ? 'color:var(--gold);font-weight:700' : '' }),
       ]);
-      return suspended ? card : actions(card, [suspendItem(x.id, x.name, true)]);
+      if (suspended) return card;
+      return actions(card, [suspendItem(x.id, x.name, true), x.is_test ? null : testerItem(x.id, x.name, !isTester(x.id))]);
     }
     function suspendedCard(s) {
       var card = el('article', { class: 'card', style: '--accent:var(--coral)' }, [
@@ -719,6 +762,10 @@
         list.appendChild(el('p', { class: 'group', text: 'SUSPENDED (' + queue.suspended.length + ')' }));
         queue.suspended.forEach(function (s) { list.appendChild(suspendedCard(s)); });
       }
+      list.appendChild(el('p', { class: 'group', text: 'TESTERS (' + queue.testers.length + ')' }));
+      list.appendChild(el('p', { class: 'sub', style: 'grid-column:1/-1', text: 'Testers see the demo listings and the test mover, which reply automatically. Everyone else sees only real homes and movers.' }));
+      queue.testers.forEach(function (x) { list.appendChild(testerCard(x)); });
+      testerSearch(list);
       var items = queue.users.filter(function (x) { return showTest || !x.is_test; });
       var today = items.filter(isNew);
       var week = items.filter(function (x) { return !isNew(x); });
